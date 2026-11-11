@@ -1,0 +1,30 @@
+{
+  "$schema": "./config.schema.json",
+  "service": { "health_port": 8085 },
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "game-statistics.ingress",
+    "prefetch_count": 50,
+    "connection_heartbeat_seconds": 30
+  },
+  "database": {
+    "url": "postgresql://stats:stats@stats-db:5432/stats",
+    "pool_min": 2,
+    "pool_max": 10
+  },
+  "elo": {
+    "initial_rating": 1200,
+    "k_factor_default": 32,
+    "k_factor_provisional": 40,
+    "provisional_games_threshold": 20,
+    "min_rating": 100,
+    "max_rating": 4000,
+    "ranked_only": true
+  },
+  "leaderboard": {
+    "top_n_cached": 100
+  },
+  "log_level": "info"
+}

@@ -1,0 +1,40 @@
+kind: Resource
+type: Service
+category: datastore
+
+uri: "resource:service:datastore:wargaming-authentication-database"
+
+metadata:
+  title: Wargaming Authentication Database
+  description: >-
+    PostgreSQL 17 datastore dedicated to the Wargaming Authentication Service.
+    It persistently stores user identities, unique usernames, password hashes,
+    and account creation data used for registration, login, and JWT identity
+    validation workflows. Select this resource when a service needs the
+    authentication account database rather than live game state, history, or
+    statistics storage. Data is retained in the authentication database volume.
+
+dependency:
+  - "resource:volume:volumemount:wargaming-authentication-database-data"
+
+config: null
+
+api: null
+
+deploy:
+  image: postgres
+  tag: 17-alpine
+  port:
+    - host-port: null
+      container-port: 5432
+      description: Internal PostgreSQL client port used by the Authentication Service.
+  environment:
+    - name: POSTGRES_DB
+      value: auth
+      description: Database created during datastore initialization.
+    - name: POSTGRES_USER
+      value: auth
+      description: Database user created during datastore initialization.
+    - name: POSTGRES_PASSWORD
+      value: auth
+      description: Local-development password for the initialization user.

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/game-statistics/config.schema.json",
+  "title": "Game Statistics Service Configuration",
+  "description": "Owns Elo ratings and aggregate per-user statistics. Serves leaderboards.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["service", "rabbitmq", "database", "elo", "leaderboard", "log_level"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional JSON Schema URI for editor tooling; not used for statistics behavior." },
+    "service": {
+      "type": "object",
+      "description": "HTTP health and readiness listener configuration.",
+      "additionalProperties": false,
+      "required": ["health_port"],
+      "properties": { "health_port": { "type": "integer", "minimum": 1, "maximum": 65535, "default": 8085, "description": "Port on which the service container starts its HTTP health and readiness listener." } }
+    },
+    "rabbitmq": {
+      "type": "object",
+      "description": "Broker connection, statistics requests, and rating-event publishing settings.",
+      "additionalProperties": false,
+      "required": ["url", "exchange", "queue_name"],
+      "properties": {
+        "url":                  { "type": "string", "pattern": "^amqps?://[^\\s]+$", "description": "AMQP connection URL for completed-match events, statistics requests, and results." },
+        "exchange":             { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events", "description": "Durable topic exchange used to receive requests and publish statistics and rating events." },
+        "dead_letter_exchange": { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events.dlx", "description": "Exchange to which this service's ingress queue dead-letters messages." },
+        "queue_name":           { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "game-statistics.ingress", "description": "Name of this service's durable ingress queue." },
+        "prefetch_count":       { "type": "integer", "minimum": 1, "maximum": 1000, "default": 50, "description": "Maximum unacknowledged deliveries allowed on this service's AMQP channel." },
+        "connection_heartbeat_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 30, "description": "AMQP connection heartbeat interval in seconds." }
+      }
+    },
+    "database": {
+      "type": "object",
+      "description": "PostgreSQL connection and async connection-pool sizes.",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url":        { "type": "string", "pattern": "^postgresql(\\+[a-z]+)?://[^\\s]+$", "description": "PostgreSQL DSN for ratings, aggregates, processed matches, and the event outbox." },
+        "pool_min":   { "type": "integer", "minimum": 1, "default": 2, "description": "Minimum number of PostgreSQL connections kept in the async pool." },
+        "pool_max":   { "type": "integer", "minimum": 1, "default": 10, "description": "Maximum number of PostgreSQL connections allowed in the async pool; must be at least pool_min." }
+      }
+    },
+    "elo": {
+      "type": "object",
+      "description": "Elo rating policy for completed matches with two distinct identified human players.",
+      "additionalProperties": false,
+      "required": ["initial_rating", "k_factor_default", "k_factor_provisional", "provisional_games_threshold", "min_rating", "max_rating", "ranked_only"],
+      "properties": {
+        "initial_rating":              { "type": "integer", "minimum": 100,  "maximum": 4000, "default": 1200, "description": "Starting Elo rating assigned to a previously unrated user for each game type." },
+        "k_factor_default":            { "type": "integer", "minimum": 1,    "maximum": 128,  "default": 32, "description": "Elo update factor after the provisional rated-game threshold is reached." },
+        "k_factor_provisional":        { "type": "integer", "minimum": 1,    "maximum": 128,  "default": 40, "description": "Elo update factor while rated_games is below provisional_games_threshold." },
+        "provisional_games_threshold": { "type": "integer", "minimum": 0,    "maximum": 1000, "default": 20, "description": "Number of rated games before the default K factor applies; 0 disables the provisional period." },
+        "min_rating":                  { "type": "integer", "minimum": 0,    "maximum": 4000, "default": 100, "description": "Lower bound applied to newly calculated Elo ratings." },
+        "max_rating":                  { "type": "integer", "minimum": 100,  "maximum": 4000, "default": 4000, "description": "Upper bound applied to newly calculated Elo ratings; must be at least min_rating." },
+        "ranked_only":                 { "type": "boolean", "default": true, "description": "If true, only matches with ranked=true affect Elo." }
+      }
+    },
+    "leaderboard": {
+      "type": "object",
+      "description": "Limit on the number of returned leaderboard entries (no leaderboard cache is maintained).",
+      "additionalProperties": false,
+      "required": ["top_n_cached"],
+      "properties": {
+        "top_n_cached": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100,
+          "description": "Maximum number of entries returned by a leaderboard request; requested top_n is clamped to this cap. No leaderboard cache is maintained."
+        }
+      }
+    },
+    "log_level": { "enum": ["debug", "info", "warn", "error"], "default": "info", "description": "Minimum severity emitted by the Game Statistics service logger." }
+  }
+}

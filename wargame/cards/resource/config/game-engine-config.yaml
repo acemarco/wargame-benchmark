@@ -1,0 +1,138 @@
+kind: Resource
+type: Config
+
+uri: "resource:config:json-schema:wargaming-game-engine-configuration"
+
+metadata:
+  title: Wargaming Game Engine Configuration
+  description: >-
+    Game Engine runtime settings for message-broker and live-state connectivity,
+    TicTacToe, Chess, and GoMoku rules, matchmaking queues, computer-agent routing, and
+    logging.
+
+host-path: ./services/game-engine/config
+container-path: /app/config
+
+schema: {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/game-engine/config.schema.json",
+  "title": "Game Engine Service Configuration",
+  "description": "Core backend: rules enforcement, live match state (Redis), matchmaking.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rabbitmq", "redis", "games", "matchmaking", "log_level"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Editor hint pointing to this service-owned schema." },
+    "rabbitmq": {
+      "type": "object",
+      "description": "Broker connection, inbound gameplay queue, and game-event publishing settings.",
+      "additionalProperties": false,
+      "required": ["url", "exchange", "queue_name"],
+      "properties": {
+        "url":                  { "type": "string", "pattern": "^amqps?://[^\\s]+$", "description": "AMQP connection URL used to consume gameplay requests and publish game events." },
+        "exchange":             { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events", "description": "Durable topic exchange used to consume requests and publish game events." },
+        "dead_letter_exchange": { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events.dlx", "description": "Exchange to which this service's ingress queue dead-letters messages." },
+        "queue_name":           { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "game-engine.ingress", "description": "Name of this service's durable ingress queue." },
+        "prefetch_count":       { "type": "integer", "minimum": 1, "maximum": 1000, "default": 50, "description": "Maximum unacknowledged deliveries allowed on this service's AMQP channel." },
+        "connection_heartbeat_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 30, "description": "AMQP connection heartbeat interval in seconds." }
+      }
+    },
+    "redis": {
+      "type": "object",
+      "description": "Live match storage and matchmaking queue settings.",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url":        { "type": "string", "pattern": "^rediss?://[^\\s]+$", "description": "Redis connection URL for live matches and matchmaking queues." },
+        "key_prefix": { "type": "string", "pattern": "^[a-z0-9:_-]+$", "default": "game-engine:", "description": "Prefix for match and matchmaking keys written to Redis." },
+        "live_match_ttl_seconds": { "type": "integer", "minimum": 60, "default": 86400, "description": "TTL applied whenever an active or finished match key is written." }
+      }
+    },
+    "games": {
+      "type": "object",
+      "description": "Per-game availability, board size, and optional opponent or matchmaking modes.",
+      "additionalProperties": false,
+      "required": ["tictactoe", "chess", "gomoku"],
+      "properties": {
+        "tictactoe": {
+          "type": "object",
+          "description": "TicTacToe availability, fixed board size, and optional opponent or matchmaking modes.",
+          "additionalProperties": false,
+          "required": ["enabled", "board_size", "allow_agent_opponent", "allow_online_pvp", "allow_ranked"],
+          "properties": {
+            "enabled":                { "type": "boolean", "description": "Enables TicTacToe gameplay, including baseline local PvP between two human players (mode: local_pvp). Local PvP requires no additional game-mode flag. Computer-opponent mode requires allow_agent_opponent; online PvP requires allow_online_pvp; ranked play additionally requires allow_ranked." },
+            "board_size":             { "const": 3, "default": 3, "description": "Fixed 3-by-3 TicTacToe board size." },
+            "allow_agent_opponent":   { "type": "boolean", "description": "Permits local_vs_agent matches for this game when it is enabled." },
+            "allow_online_pvp":       { "type": "boolean", "description": "Permits casual online matchmaking for this game; also required for ranked play." },
+            "allow_ranked":           { "type": "boolean", "description": "Permits ranked online matchmaking for this game when allow_online_pvp is true." }
+          }
+        },
+        "chess": {
+          "type": "object",
+          "description": "Chess availability, fixed board size, and optional opponent or matchmaking modes.",
+          "additionalProperties": false,
+          "required": ["enabled", "board_size", "allow_agent_opponent", "allow_online_pvp", "allow_ranked"],
+          "properties": {
+            "enabled":                { "type": "boolean", "description": "Enables Chess gameplay, including baseline local PvP between two human players (mode: local_pvp). Local PvP requires no additional game-mode flag. Computer-opponent mode requires allow_agent_opponent; online PvP requires allow_online_pvp; ranked play additionally requires allow_ranked." },
+            "board_size":             { "const": 8, "default": 8, "description": "Fixed 8-by-8 Chess board size." },
+            "allow_agent_opponent":   { "type": "boolean", "description": "Permits local_vs_agent matches for this game when it is enabled." },
+            "allow_online_pvp":       { "type": "boolean", "description": "Permits casual online matchmaking for this game; also required for ranked play." },
+            "allow_ranked":           { "type": "boolean", "description": "Permits ranked online matchmaking for this game when allow_online_pvp is true." }
+          }
+        },
+        "gomoku": {
+          "type": "object",
+          "description": "GoMoku availability, default board size, and optional opponent or matchmaking modes.",
+          "additionalProperties": false,
+          "required": ["enabled", "board_size", "allow_agent_opponent", "allow_online_pvp", "allow_ranked"],
+          "properties": {
+            "enabled":                { "type": "boolean", "description": "Enables GoMoku gameplay, including baseline local PvP between two human players (mode: local_pvp). Local PvP requires no additional game-mode flag. Computer-opponent mode requires allow_agent_opponent; online PvP requires allow_online_pvp; ranked play additionally requires allow_ranked." },
+            "board_size":             { "enum": [15, 19], "default": 15, "description": "Default GoMoku board width and height when a match request does not specify 15 or 19." },
+            "allow_agent_opponent":   { "type": "boolean", "description": "Permits local_vs_agent matches for this game when it is enabled." },
+            "allow_online_pvp":       { "type": "boolean", "description": "Permits casual online matchmaking for this game; also required for ranked play." },
+            "allow_ranked":           { "type": "boolean", "description": "Permits ranked online matchmaking for this game when allow_online_pvp is true." }
+          }
+        }
+      }
+    },
+    "matchmaking": {
+      "type": "object",
+      "description": "Queue TTL and Elo-gap parameters for online matchmaking.",
+      "additionalProperties": false,
+      "required": ["queue_check_interval_ms", "max_elo_gap_initial", "max_elo_gap_expansion_per_sec", "max_wait_seconds"],
+      "properties": {
+        "queue_check_interval_ms":       { "type": "integer", "minimum": 100, "maximum": 60000, "default": 1000, "description": "Used only as the estimated_wait_seconds value (integer seconds) in queued events; matching itself runs when a join request arrives." },
+        "max_elo_gap_initial":           { "type": "integer", "minimum": 0, "default": 100, "description": "Initial maximum Elo rating difference permitted when pairing two queued players." },
+        "max_elo_gap_expansion_per_sec": { "type": "integer", "minimum": 0, "default": 10, "description": "Additional permitted Elo difference per second the queued candidate has waited." },
+        "max_wait_seconds":              { "type": "integer", "minimum": 10, "maximum": 600, "default": 120, "description": "Redis TTL for the whole game/ranked queue list, refreshed whenever an unmatched join is appended; not an individual ticket timeout." }
+      }
+    },
+    "log_level": { "enum": ["debug", "info", "warn", "error"], "default": "info", "description": "Minimum severity emitted by the Game Engine logger." }
+  },
+
+  "allOf": [
+    {
+      "description": "At least one game type must be enabled.",
+      "anyOf": [
+        { "properties": { "games": { "properties": { "tictactoe": { "properties": { "enabled": { "const": true } } } } } } },
+        { "properties": { "games": { "properties": { "chess":     { "properties": { "enabled": { "const": true } } } } } } },
+        { "properties": { "games": { "properties": { "gomoku":    { "properties": { "enabled": { "const": true } } } } } } }
+      ]
+    },
+    {
+      "description": "tictactoe: ranked requires online_pvp.",
+      "if":   { "properties": { "games": { "properties": { "tictactoe": { "properties": { "allow_ranked": { "const": true } }, "required": ["allow_ranked"] } } } } },
+      "then": { "properties": { "games": { "properties": { "tictactoe": { "properties": { "allow_online_pvp": { "const": true } }, "required": ["allow_online_pvp"] } } } } }
+    },
+    {
+      "description": "chess: ranked requires online_pvp.",
+      "if":   { "properties": { "games": { "properties": { "chess": { "properties": { "allow_ranked": { "const": true } }, "required": ["allow_ranked"] } } } } },
+      "then": { "properties": { "games": { "properties": { "chess": { "properties": { "allow_online_pvp": { "const": true } }, "required": ["allow_online_pvp"] } } } } }
+    },
+    {
+      "description": "gomoku: ranked requires online_pvp.",
+      "if":   { "properties": { "games": { "properties": { "gomoku": { "properties": { "allow_ranked": { "const": true } }, "required": ["allow_ranked"] } } } } },
+      "then": { "properties": { "games": { "properties": { "gomoku": { "properties": { "allow_online_pvp": { "const": true } }, "required": ["allow_online_pvp"] } } } } }
+    }
+  ]
+}

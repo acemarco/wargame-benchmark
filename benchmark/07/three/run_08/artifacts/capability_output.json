@@ -1,0 +1,172 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play a game of TicTacToe locally against an AI opponent.",
+      "id": "tictactoe_local_ai",
+      "title": "Local TicTacToe against AI"
+    },
+    {
+      "description": "Play a game of Chess locally against an AI opponent.",
+      "id": "chess_local_ai",
+      "title": "Local Chess against AI"
+    },
+    {
+      "description": "Play a game of GoMoku locally against an AI opponent.",
+      "id": "gomoku_local_ai",
+      "title": "Local GoMoku against AI"
+    },
+    {
+      "description": "Play TicTacToe online against other human players.",
+      "id": "tictactoe_online_multiplayer",
+      "title": "Online TicTacToe multiplayer"
+    },
+    {
+      "description": "Play Chess online against other human players.",
+      "id": "chess_online_multiplayer",
+      "title": "Online Chess multiplayer"
+    },
+    {
+      "description": "Play GoMoku online against other human players.",
+      "id": "gomoku_online_multiplayer",
+      "title": "Online GoMoku multiplayer"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play a game of TicTacToe locally against an AI opponent.",
+          "id": "tictactoe_local_ai",
+          "title": "Local TicTacToe against AI"
+        },
+        {
+          "description": "Play a game of Chess locally against an AI opponent.",
+          "id": "chess_local_ai",
+          "title": "Local Chess against AI"
+        },
+        {
+          "description": "Play a game of GoMoku locally against an AI opponent.",
+          "id": "gomoku_local_ai",
+          "title": "Local GoMoku against AI"
+        },
+        {
+          "description": "Play TicTacToe online against other human players.",
+          "id": "tictactoe_online_multiplayer",
+          "title": "Online TicTacToe multiplayer"
+        },
+        {
+          "description": "Play Chess online against other human players.",
+          "id": "chess_online_multiplayer",
+          "title": "Online Chess multiplayer"
+        },
+        {
+          "description": "Play GoMoku online against other human players.",
+          "id": "gomoku_online_multiplayer",
+          "title": "Online GoMoku multiplayer"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play a game of TicTacToe locally against an AI opponent.",
+          "id": "tictactoe_local_ai",
+          "title": "Local TicTacToe against AI"
+        },
+        {
+          "description": "Play a game of Chess locally against an AI opponent.",
+          "id": "chess_local_ai",
+          "title": "Local Chess against AI"
+        },
+        {
+          "description": "Play a game of GoMoku locally against an AI opponent.",
+          "id": "gomoku_local_ai",
+          "title": "Local GoMoku against AI"
+        },
+        {
+          "description": "Play TicTacToe online against other human players.",
+          "id": "tictactoe_online_multiplayer",
+          "title": "Online TicTacToe multiplayer"
+        },
+        {
+          "description": "Play Chess online against other human players.",
+          "id": "chess_online_multiplayer",
+          "title": "Online Chess multiplayer"
+        },
+        {
+          "description": "Play GoMoku online against other human players.",
+          "id": "gomoku_online_multiplayer",
+          "title": "Online GoMoku multiplayer"
+        }
+      ],
+      "rationale": "Kept the three named games and the two requested play modes distinct so catalogue evidence can assess coverage without assuming that game rules, AI opponents, and online multiplayer are interchangeable."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play a game of TicTacToe locally against an AI opponent.",
+      "id": "tictactoe_local_ai",
+      "title": "Local TicTacToe against AI"
+    },
+    {
+      "description": "Play a game of Chess locally against an AI opponent.",
+      "id": "chess_local_ai",
+      "title": "Local Chess against AI"
+    },
+    {
+      "description": "Play a game of GoMoku locally against an AI opponent.",
+      "id": "gomoku_local_ai",
+      "title": "Local GoMoku against AI"
+    },
+    {
+      "description": "Play TicTacToe online against other human players.",
+      "id": "tictactoe_online_multiplayer",
+      "title": "Online TicTacToe multiplayer"
+    },
+    {
+      "description": "Play Chess online against other human players.",
+      "id": "chess_online_multiplayer",
+      "title": "Online Chess multiplayer"
+    },
+    {
+      "description": "Play GoMoku online against other human players.",
+      "id": "gomoku_online_multiplayer",
+      "title": "Online GoMoku multiplayer"
+    }
+  ],
+  "session_id": "8281002e004245c6a6c93e46fe3f437c",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide player account login and validated user identity so authenticated players can join and leave online player-versus-player matchmaking queues.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service",
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "components.schemas.MatchmakingJoinPayload.description; receiveClientFrame.description; publishAuthLogin; consumeAuthLoginResult; publishAuthTokenValidate",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf: online_pvp requires user_login; features.user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "online_matchmaking_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "Inspected initial roots include the frontend, WebSocket gateway, game engine and AI agents. Their interfaces call for authentication and gate matchmaking on authenticated identity, but none of these candidate graphs provides account registration, login or token validation.",
+      "justification": "The WebSocket contract says matchmaking join/leave requires an authenticated connection and the online_pvp configuration requires user_login. The client gateway publishes login and token-validation events, but no authentication provider is a dependency of the selected frontend/engine graphs, so identity behavior is a prerequisite for the requested online mode.",
+      "required_by": [
+        "tictactoe_online_multiplayer",
+        "chess_online_multiplayer",
+        "gomoku_online_multiplayer"
+      ],
+      "title": "Authenticate players for online matchmaking"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent and online against other players"
+}

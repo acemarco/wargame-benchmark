@@ -1,0 +1,151 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "play_chess": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: interactive client for Chess; local player-versus-player and move submission",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "properties.features.local_pvp; properties.games_enabled enum includes chess",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          },
+          {
+            "location": "operations.receiveClientFrame; components.schemas.GameMoveSubmittedPayload; Chess UCI move schema",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested; operations.consumeMoveSubmitted; components.schemas.Move UCI form; GameType enum includes chess",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.chess: enabled; board_size=8; description says enabled game includes baseline local PvP",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: authoritative gameplay; validates/applies moves, enforces game rules, detects wins or draws",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The selected frontend provides the playable Chess client and the Game Engine documents authoritative move/rule handling for Chess; its AsyncAPI documents UCI-form Chess moves and its configuration fixes the board at 8-by-8. Both describe baseline local PvP without requiring an agent.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "play_gomoku": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: interactive client for GoMoku; local player-versus-player and move submission",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "properties.features.local_pvp; properties.games_enabled enum includes gomoku",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          },
+          {
+            "location": "operations.receiveClientFrame; components.schemas.GameMatchCreateRequestPayload; components.schemas.GameMoveSubmittedPayload; GameType enum includes gomoku",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested; operations.consumeMoveSubmitted; channels matchCreateRequested and moveSubmitted; GameType enum includes gomoku",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.gomoku: enabled; board_size enum [15,19]; description says enabled game includes baseline local PvP",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: authoritative gameplay; validates/applies moves, enforces rules and detects wins/draws",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The selected frontend supports GoMoku play and move submission, while the Game Engine documents GoMoku as an enabled rules-enforced game. Its supported board sizes include 15 and 19. The optional computer opponent is not needed for baseline local PvP.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "play_tictactoe": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: interactive client for TicTacToe; local player-versus-player, move submission",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "properties.features.local_pvp; properties.games_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          },
+          {
+            "location": "operations.receiveClientFrame; components.schemas.GameMatchCreateRequestPayload; components.schemas.GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested; operations.consumeMoveSubmitted; channels matchCreateRequested and moveSubmitted; gameType enum includes tictactoe",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.tictactoe: enabled and board_size=3; description says enabled game includes baseline local PvP; local_pvp requires no additional game-mode flag",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: validates/applies moves, enforces turns and game rules, detects wins or draws",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The frontend supplies the interactive TicTacToe client and local two-human play; the gateway contract accepts match-create and move frames; the Game Engine documents authoritative move validation, turn/rule enforcement, win/draw detection, and TicTacToe support. These provide the requested game behavior before integration is implemented or verified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is deferred and unverified: frontend `component:service:frontend:wargaming-frontend-service` calls WebSocket gateway `resource:service:websocketserver:wargaming-web-socket-server` using `api:asyncapi:wargaming-web-socket-server-asyncapi-spec` client frames (`game.match.create`, `game.move.submit`). The gateway publishes `game.{gameType}.match.create.requested` and `game.{gameType}.move.submitted`; Game Engine `component:service:backend:wargaming-game-engine-service` consumes the corresponding routes in `api:asyncapi:wargaming-game-engine-asyncapi-spec` and emits lifecycle/move/state events consumed by the gateway. Both contracts document the shared `wargame.events` topic exchange, `/wargame` vhost and game identifiers; matching topic/contracts do not prove runtime operation. Configure both to the selected broker, then verify event envelope/request_id correlation, board state updates, game rendering and actual end-to-end play. Integration implementation/testing is skipped."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-game-history-service — durable match-history/audit and query behavior is not required to play the three games; including it adds a PostgreSQL dependency and is not needed for the selected baseline.",
+      "component:service:backend:wargaming-gomoku-agent-service — optional computer-opponent moves only for GoMoku; the requested baseline is met by local two-human PvP, and this agent does not supply the three-game application experience."
+    ],
+    "supporting_capabilities": {}
+  },
+  "session_id": "0f7efbb2c28f47f985478fc6cc31d7a1",
+  "status": "complete",
+  "supporting_requirements": [],
+  "supporting_resolution_summary": {
+    "play_chess": [],
+    "play_gomoku": [],
+    "play_tictactoe": []
+  },
+  "withdrawn_prerequisites": {}
+}

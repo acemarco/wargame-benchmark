@@ -1,0 +1,34 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-chess-agent-service"
+
+metadata:
+  title: Wargaming Chess Agent Service
+  description: >-
+    Stateless computer-opponent and move-selection service for Chess. Use this
+    component to analyze a FEN position, side to move, and UCI move history and
+    return a legal UCI move for configurable easy, medium, hard, or expert
+    difficulty. It supports engine-based search with configurable skill,
+    thinking time, depth, concurrency, and timeout, plus random legal-move
+    fallback when analysis is unavailable. Move requests and decisions use
+    asynchronous topic-routed events. HTTP is limited to health probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+
+config:
+  - "resource:config:json-schema:wargaming-chess-agent-configuration"
+
+api:
+  - "api:openapi:wargaming-chess-agent-openapi-spec"
+  - "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+
+deploy:
+  build: ./services/chess-agent
+  port:
+    - host-port: null
+      container-port: 8086
+      description: Internal HTTP port for liveness and readiness probes; chess move requests and decisions use the message broker.
+  environment: null

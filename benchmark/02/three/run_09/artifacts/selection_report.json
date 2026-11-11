@@ -1,0 +1,225 @@
+{
+  "additional_gaps": [
+    "Configuration/deployment gap: RabbitMQ connection URI is required by game-engine and WebSocket gateway configs, but authentication data cannot be included and the catalogue provides no secret mount contract for these consumers. Both configs retain __UNRESOLVED_RABBITMQ_URL__; that string fails each schema's AMQP URL pattern and is not a runnable connection value. Secure credential provisioning and revalidation are required before broker-dependent services can connect."
+  ],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "play_chess": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchCreateRequested, consumeMoveSubmitted, publishMoveAccepted, publishMoveRejected, publishStateUpdated, publishMatchFinished; GameType enum includes chess; UCI move shape and outcome reasons include checkmate, stalemate, insufficient_material",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.chess: enabled, fixed board_size=8, baseline local_pvp, and optional mode flags",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: authoritative rule validation, turn enforcement, win/draw detection for Chess",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [
+          "Online matchmaking and computer-agent coordination are documented by the engine but are not enabled/selected for this local-PvP setup."
+        ],
+        "justification": "The engine implements authoritative Chess matches, legal move validation, turn enforcement, and game outcomes. Its event contract documents Chess/UCI moves and win/draw termination reasons; configuration supports baseline local PvP. Coverage is provider-level; integration with the UI is deferred and separately reported.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "play_gomoku": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchCreateRequested, consumeMoveSubmitted, publishMoveAccepted, publishMoveRejected, publishStateUpdated, publishMatchFinished; GameType enum includes gomoku; MatchFinished result documents five_in_a_row outcome",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.gomoku: enabled, board_size enum [15,19], baseline local_pvp, and optional mode flags",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: authoritative rule validation, turn enforcement, win/draw detection for GoMoku",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [
+          "Online matchmaking and computer-agent coordination are documented by the engine but are not enabled/selected for this local-PvP setup."
+        ],
+        "justification": "The engine implements authoritative GoMoku matches, legal move validation, turn enforcement, and five-in-a-row outcome detection. Its documented board sizes are 15 or 19 and local PvP is a baseline mode. Coverage is provider-level; integration with the UI is deferred and separately reported.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "play_tictactoe": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchCreateRequested, consumeMoveSubmitted, publishMoveAccepted, publishMoveRejected, publishStateUpdated, publishMatchFinished; GameType enum includes tictactoe; MatchFinished result documents three_in_a_row/draw outcomes",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.tictactoe: enabled, fixed board_size=3, baseline local_pvp, and optional mode flags",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: authoritative rule validation, turn enforcement, win/draw detection for TicTacToe",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [
+          "Online matchmaking and computer-agent coordination are documented by the engine but are not enabled/selected for this local-PvP setup."
+        ],
+        "justification": "The engine implements authoritative TicTacToe match creation, legal move validation, turn enforcement, and outcome detection. Its contract includes the tictactoe game type and the configuration supports baseline local human-vs-human play. Coverage is provider-level; integration with the UI is deferred and separately reported.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration skipped; a provider-level full assessment means the underlying providers were found, not that this combined application was implemented or tested.",
+      "The selected frontend component (component:service:frontend:wargaming-frontend-service) uses the WebSocket gateway (resource:service:websocketserver:wargaming-web-socket-server; api:asyncapi:wargaming-web-socket-server-asyncapi-spec). The frontend configuration schema resource:config:json-schema:wargaming-frontend-configuration requires a ws/wss URL, while the gateway contract documents /ws and gateway host port 8080. The deployment must expose the gateway to the browser and set the URL for the browser's host address; the Compose-internal service name is not necessarily a browser-reachable address. This configuration/wiring is not runtime-tested.",
+      "The gateway API api:asyncapi:wargaming-web-socket-server-asyncapi-spec publishes game.match.create and game.move.submit frames onto game.{gameType}.match.create.requested and game.{gameType}.move.submitted, and consumes game lifecycle/move/state events. The selected engine API api:asyncapi:wargaming-game-engine-asyncapi-spec documents matching routing keys and compatible game_type/mode/move structures. However, the gateway correlates request results with request_id while the engine Envelope schema does not require request_id on emitted events. Verify that create/move result events preserve the required correlation; if not, service changes may be necessary, not just config.",
+      "Board-state rendering remains uncertain: engine API api:asyncapi:wargaming-game-engine-asyncapi-spec describes board_state only as a compact per-game representation with further encoding unspecified, and gateway API api:asyncapi:wargaming-web-socket-server-asyncapi-spec forwards game results without a detailed board schema. Verify the selected frontend understands the engine's TicTacToe, GoMoku, and Chess board/state payloads; message transformation or service adaptation may be required, and adapter-only reuse is unverified.",
+      "The engine and WebSocket gateway have no explicit dependency edge between them; both declare the message broker as a dependency. Their shared event exchange and matching documented operations do not prove routing, request correlation, or runtime readiness. No inferred Compose dependency edge should be added between gateway and engine."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-tictactoe-agent-service — provides only TicTacToe computer-opponent move selection, not authoritative matches, user interface, or full human-vs-human game lifecycle; optional for an AI-opponent mode not requested.",
+      "component:service:backend:wargaming-gomoku-agent-service — provides only GoMoku computer-opponent move selection, not authoritative matches, user interface, or full human-vs-human game lifecycle; optional for an AI-opponent mode not requested.",
+      "component:service:backend:wargaming-chess-agent-service — provides only Chess computer-opponent move selection, not authoritative matches, user interface, or full human-vs-human game lifecycle; optional for an AI-opponent mode not requested.",
+      "component:service:backend:wargaming-game-history-service — persists match history/replay and answers history queries, which are not requested; its separate PostgreSQL dependency would add unneeded services."
+    ],
+    "supporting_capabilities": {
+      "interactive_game_client": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description and deploy.port: browser SPA includes local player-versus-player games and move submission, and serves browser assets on host port 3000",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "channels ws.client and operations receiveClientFrame/sendServerFrame; client frame types game.match.create and game.move.submit; game state and lifecycle broker result channels",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "properties.websocket_url and feature_flags_source: configures the browser gateway endpoint and receives features from the WebSocket gateway",
+            "uri": "resource:config:json-schema:wargaming-frontend-configuration"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The frontend provides the user-facing browser client for local PvP and move submission, with a declared WebSocket gateway dependency. It is the provider for the supporting UI requirement; actual cross-service operation is not asserted and is reported as skipped integration.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      }
+    }
+  },
+  "session_id": "67a262a3a5c5423a8579b08456200f09",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Provide a user-facing interactive interface to choose TicTacToe, GoMoku, or Chess, view and play a match by submitting moves, and see game-state and outcome updates.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations consumeMatchCreateRequested, consumeMoveSubmitted, publishMatchCreated, publishStateUpdated, publishMatchFinished; channels describe asynchronous pub/sub events",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "paths; documented HTTP endpoints are only /health and /ready",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "interactive_game_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial candidate graphs contain the game engine, move agents, history service, and broker, but no interactive client. The engine API provides event operations and health endpoints only; no shortlisted inspected root provides a browser/user interface.",
+      "justification": "The game engine documents business gameplay through RabbitMQ events, while its HTTP API is only health/readiness. A user-facing interface is a necessary independent behavior for the requested application; the inspected engine graph does not provide it.",
+      "required_by": [
+        "play_tictactoe",
+        "play_gomoku",
+        "play_chess"
+      ],
+      "title": "Interactive user-facing game client"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "play_chess": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "interactive_game_client",
+        "method": "supporting_search",
+        "required_by": [
+          "play_tictactoe",
+          "play_gomoku",
+          "play_chess"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "play_gomoku": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "interactive_game_client",
+        "method": "supporting_search",
+        "required_by": [
+          "play_tictactoe",
+          "play_gomoku",
+          "play_chess"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "play_tictactoe": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "interactive_game_client",
+        "method": "supporting_search",
+        "required_by": [
+          "play_tictactoe",
+          "play_gomoku",
+          "play_chess"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "status": "resolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

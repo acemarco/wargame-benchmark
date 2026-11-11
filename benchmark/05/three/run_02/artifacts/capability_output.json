@@ -1,0 +1,122 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play complete Tic-Tac-Toe games locally against an AI opponent, with selectable difficulty modes.",
+      "id": "tictactoe_ai",
+      "title": "Play Tic-Tac-Toe against an AI"
+    },
+    {
+      "description": "Play complete Chess games locally against an AI opponent, with selectable difficulty modes.",
+      "id": "chess_ai",
+      "title": "Play Chess against an AI"
+    },
+    {
+      "description": "Play complete Gomoku games locally against an AI opponent, with selectable difficulty modes.",
+      "id": "gomoku_ai",
+      "title": "Play Gomoku against an AI"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play complete Tic-Tac-Toe games locally against an AI opponent, with selectable difficulty modes.",
+          "id": "tictactoe_ai",
+          "title": "Play Tic-Tac-Toe against an AI"
+        },
+        {
+          "description": "Play complete Chess games locally against an AI opponent, with selectable difficulty modes.",
+          "id": "chess_ai",
+          "title": "Play Chess against an AI"
+        },
+        {
+          "description": "Play complete Gomoku games locally against an AI opponent, with selectable difficulty modes.",
+          "id": "gomoku_ai",
+          "title": "Play Gomoku against an AI"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play complete Tic-Tac-Toe games locally against an AI opponent, with selectable difficulty modes.",
+          "id": "tictactoe_ai",
+          "title": "Play Tic-Tac-Toe against an AI"
+        },
+        {
+          "description": "Play complete Chess games locally against an AI opponent, with selectable difficulty modes.",
+          "id": "chess_ai",
+          "title": "Play Chess against an AI"
+        },
+        {
+          "description": "Play complete Gomoku games locally against an AI opponent, with selectable difficulty modes.",
+          "id": "gomoku_ai",
+          "title": "Play Gomoku against an AI"
+        }
+      ],
+      "rationale": "I separated the three requested games because each has distinct rules and gameplay behavior. Local play and selectable AI difficulty are included in each game capability."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play complete Tic-Tac-Toe games locally against an AI opponent, with selectable difficulty modes.",
+      "id": "tictactoe_ai",
+      "title": "Play Tic-Tac-Toe against an AI"
+    },
+    {
+      "description": "Play complete Chess games locally against an AI opponent, with selectable difficulty modes.",
+      "id": "chess_ai",
+      "title": "Play Chess against an AI"
+    },
+    {
+      "description": "Play complete Gomoku games locally against an AI opponent, with selectable difficulty modes.",
+      "id": "gomoku_ai",
+      "title": "Play Gomoku against an AI"
+    }
+  ],
+  "session_id": "74e5094d5e5b4d8091bf8d5cd46482db",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Create and manage a complete match for each enabled game, validate and apply player moves, enforce turns and game rules, determine wins or draws, and coordinate computer-agent turns.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service",
+        "component:service:backend:wargaming-tictactoe-agent-service",
+        "component:service:backend:wargaming-chess-agent-service",
+        "component:service:backend:wargaming-gomoku-agent-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations publishMatchCreate and publishMoveSubmitted; consumeGameState, consumeMatchLifecycle, and consumeMoveResult; GameMatchCreated/GameStateUpdated/GameMoveAccepted schemas defer their full schema to game-engine AsyncAPI",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "operations consumeMoveRequested and publishMoveDecided; agent interface only selects and returns a move",
+          "uri": "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+        },
+        {
+          "location": "operations consumeMoveRequested and publishMoveDecided; agent interface only selects and returns a move",
+          "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+        },
+        {
+          "location": "operations consumeMoveRequested and publishMoveDecided; agent interface only selects and returns a move",
+          "uri": "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+        }
+      ],
+      "id": "authoritative_gameplay",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initial reranked and expanded candidate pool contains the client/gateway and three move-selection agents, but no service documenting match-state management, rules enforcement, or authoritative move application. The agent API contracts only cover move-request and move-decision events.",
+      "justification": "The shortlisted gateway publishes match-creation and move-submission commands and consumes authoritative game-state, lifecycle, and move-result events, while the selected game-specific agents only receive a position and return a move. Complete local play therefore requires a separate authoritative gameplay provider.",
+      "required_by": [
+        "tictactoe_ai",
+        "chess_ai",
+        "gomoku_ai"
+      ],
+      "title": "Authoritative game session and rules management"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent with different difficulty modes"
+}

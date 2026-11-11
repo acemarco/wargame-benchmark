@@ -1,0 +1,110 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play a complete Tic-Tac-Toe game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+      "id": "tictactoe_play",
+      "title": "Play Tic-Tac-Toe"
+    },
+    {
+      "description": "Play a complete Chess game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+      "id": "chess_play",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play a complete GoMoku game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+      "id": "gomoku_play",
+      "title": "Play GoMoku"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play a complete Tic-Tac-Toe game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+          "id": "tictactoe_play",
+          "title": "Play Tic-Tac-Toe"
+        },
+        {
+          "description": "Play a complete Chess game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+          "id": "chess_play",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play a complete GoMoku game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+          "id": "gomoku_play",
+          "title": "Play GoMoku"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play a complete Tic-Tac-Toe game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+          "id": "tictactoe_play",
+          "title": "Play Tic-Tac-Toe"
+        },
+        {
+          "description": "Play a complete Chess game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+          "id": "chess_play",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play a complete GoMoku game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+          "id": "gomoku_play",
+          "title": "Play GoMoku"
+        }
+      ],
+      "rationale": "These three capabilities keep each requested game distinct while retaining the requested local two-player and adjustable-difficulty AI modes in each."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play a complete Tic-Tac-Toe game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+      "id": "tictactoe_play",
+      "title": "Play Tic-Tac-Toe"
+    },
+    {
+      "description": "Play a complete Chess game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+      "id": "chess_play",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play a complete GoMoku game, either locally with a friend taking turns on the same device or against an AI opponent with selectable difficulty modes.",
+      "id": "gomoku_play",
+      "title": "Play GoMoku"
+    }
+  ],
+  "session_id": "f46bde209d684b1f8a5701501d7fd758",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide a Chess computer-opponent move-selection behavior that consumes a Chess position and move history at a requested difficulty and returns a legal Chess move, so local Chess matches can be played against AI at different difficulty modes.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service",
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "#/components/schemas/ChessAgentMoveRequestedPayload; AgentMoveRequested channel and publishAgentMoveReq operation",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "#/properties/games/properties/chess/properties/allow_agent_opponent",
+          "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+        }
+      ],
+      "id": "chess_agent_move_selection",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "Before a supporting search, the expanded and inspected candidate pool includes only TicTacToe and GoMoku move-selection agents. The engine API establishes an agent-move request for Chess but does not document engine move-selection behavior, and no inspected root in this pool provides Chess move selection.",
+      "justification": "The engine exposes Chess local_vs_agent match flow, and its Chess agent-move request requires a Chess position, UCI history, and difficulty; the engine coordinates requests but does not itself select Chess moves. The shortlisted/inspected pool contains move-selection services for TicTacToe and GoMoku, but no Chess move-selector provider, so a separate Chess agent service is needed to deliver the confirmed Chess AI behavior.",
+      "required_by": [
+        "chess_play"
+      ],
+      "title": "Select Chess moves at difficulty levels"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally with my friend or against an AI opponent with different difficulty mode"
+}

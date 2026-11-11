@@ -1,0 +1,163 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play GoMoku, TicTacToe, and Chess, including locally with a friend.",
+      "id": "board_game_play",
+      "title": "Play the requested board games"
+    },
+    {
+      "description": "Play the requested games against computer opponents with different difficulty modes.",
+      "id": "computer_opponents",
+      "title": "Play against computer opponents"
+    },
+    {
+      "description": "Sign up and log in to an account for online play.",
+      "id": "player_accounts",
+      "title": "Create and use player accounts"
+    },
+    {
+      "description": "Play games online in casual mode or ranked mode, where ranked results affect player Elo.",
+      "id": "online_casual_ranked_games",
+      "title": "Play online casual and ranked games"
+    },
+    {
+      "description": "View per-game-type personal statistics, including Elo, win rate, and total wins.",
+      "id": "personal_game_statistics",
+      "title": "View personal game statistics"
+    },
+    {
+      "description": "View online-player leaderboards for each game type based on Elo.",
+      "id": "game_type_leaderboards",
+      "title": "View game-type leaderboards"
+    },
+    {
+      "description": "Review games played in the past.",
+      "id": "past_game_review",
+      "title": "Review past games"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play GoMoku, TicTacToe, and Chess, including locally with a friend.",
+          "id": "board_game_play",
+          "title": "Play the requested board games"
+        },
+        {
+          "description": "Play the requested games against computer opponents with different difficulty modes.",
+          "id": "computer_opponents",
+          "title": "Play against computer opponents"
+        },
+        {
+          "description": "Sign up and log in to an account for online play.",
+          "id": "player_accounts",
+          "title": "Create and use player accounts"
+        },
+        {
+          "description": "Play games online in casual mode or ranked mode, where ranked results affect player Elo.",
+          "id": "online_casual_ranked_games",
+          "title": "Play online casual and ranked games"
+        },
+        {
+          "description": "View per-game-type personal statistics, including Elo, win rate, and total wins.",
+          "id": "personal_game_statistics",
+          "title": "View personal game statistics"
+        },
+        {
+          "description": "View online-player leaderboards for each game type based on Elo.",
+          "id": "game_type_leaderboards",
+          "title": "View game-type leaderboards"
+        },
+        {
+          "description": "Review games played in the past.",
+          "id": "past_game_review",
+          "title": "Review past games"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play GoMoku, TicTacToe, and Chess, including locally with a friend.",
+          "id": "board_game_play",
+          "title": "Play the requested board games"
+        },
+        {
+          "description": "Play the requested games against computer opponents with different difficulty modes.",
+          "id": "computer_opponents",
+          "title": "Play against computer opponents"
+        },
+        {
+          "description": "Sign up and log in to an account for online play.",
+          "id": "player_accounts",
+          "title": "Create and use player accounts"
+        },
+        {
+          "description": "Play games online in casual mode or ranked mode, where ranked results affect player Elo.",
+          "id": "online_casual_ranked_games",
+          "title": "Play online casual and ranked games"
+        },
+        {
+          "description": "View per-game-type personal statistics, including Elo, win rate, and total wins.",
+          "id": "personal_game_statistics",
+          "title": "View personal game statistics"
+        },
+        {
+          "description": "View online-player leaderboards for each game type based on Elo.",
+          "id": "game_type_leaderboards",
+          "title": "View game-type leaderboards"
+        },
+        {
+          "description": "Review games played in the past.",
+          "id": "past_game_review",
+          "title": "Review past games"
+        }
+      ],
+      "rationale": "I separated game play, opponent types, online/account behavior, and the requested statistics and review features so catalogue coverage and gaps can be assessed independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play GoMoku, TicTacToe, and Chess, including locally with a friend.",
+      "id": "board_game_play",
+      "title": "Play the requested board games"
+    },
+    {
+      "description": "Play the requested games against computer opponents with different difficulty modes.",
+      "id": "computer_opponents",
+      "title": "Play against computer opponents"
+    },
+    {
+      "description": "Sign up and log in to an account for online play.",
+      "id": "player_accounts",
+      "title": "Create and use player accounts"
+    },
+    {
+      "description": "Play games online in casual mode or ranked mode, where ranked results affect player Elo.",
+      "id": "online_casual_ranked_games",
+      "title": "Play online casual and ranked games"
+    },
+    {
+      "description": "View per-game-type personal statistics, including Elo, win rate, and total wins.",
+      "id": "personal_game_statistics",
+      "title": "View personal game statistics"
+    },
+    {
+      "description": "View online-player leaderboards for each game type based on Elo.",
+      "id": "game_type_leaderboards",
+      "title": "View game-type leaderboards"
+    },
+    {
+      "description": "Review games played in the past.",
+      "id": "past_game_review",
+      "title": "Review past games"
+    }
+  ],
+  "session_id": "328010687f154c25b4e7e789629729b5",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play GoMoku, TicTacToe and Chess locally with my friend, against a computer opponent with different difficulty modes. I want to have a sign-up/login feature to play online games as well. There should be casual and rank (affect my elo) games. Give me a feature to see my personal game statistics per game type such as my elo, win rate and total win. I want to have a leaderboard per game type based on online players’ elo. I want to have a feature to review my past games as well"
+}

@@ -1,0 +1,118 @@
+{
+  "session_id": "638f34a08b3249bc9d1eb5ae73f44357",
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent and online against other players",
+  "phase": "awaiting_capability_confirmation",
+  "revision": 1,
+  "proposed_capabilities": [
+    {
+      "id": "tictactoe_ai",
+      "title": "Play TicTacToe against an AI locally",
+      "description": "Let a player play a complete game of TicTacToe on the local application against an AI opponent."
+    },
+    {
+      "id": "chess_ai",
+      "title": "Play Chess against an AI locally",
+      "description": "Let a player play a complete game of Chess on the local application against an AI opponent."
+    },
+    {
+      "id": "gomoku_ai",
+      "title": "Play GoMoku against an AI locally",
+      "description": "Let a player play a complete game of GoMoku on the local application against an AI opponent."
+    },
+    {
+      "id": "tictactoe_online",
+      "title": "Play TicTacToe online against other players",
+      "description": "Let players play a complete game of TicTacToe with other players over an online connection."
+    },
+    {
+      "id": "chess_online",
+      "title": "Play Chess online against other players",
+      "description": "Let players play a complete game of Chess with other players over an online connection."
+    },
+    {
+      "id": "gomoku_online",
+      "title": "Play GoMoku online against other players",
+      "description": "Let players play a complete game of GoMoku with other players over an online connection."
+    }
+  ],
+  "proposal_version": 1,
+  "confirmation_messages": [],
+  "capability_history": [
+    {
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "id": "tictactoe_ai",
+          "title": "Play TicTacToe against an AI locally",
+          "description": "Let a player play a complete game of TicTacToe on the local application against an AI opponent."
+        },
+        {
+          "id": "chess_ai",
+          "title": "Play Chess against an AI locally",
+          "description": "Let a player play a complete game of Chess on the local application against an AI opponent."
+        },
+        {
+          "id": "gomoku_ai",
+          "title": "Play GoMoku against an AI locally",
+          "description": "Let a player play a complete game of GoMoku on the local application against an AI opponent."
+        },
+        {
+          "id": "tictactoe_online",
+          "title": "Play TicTacToe online against other players",
+          "description": "Let players play a complete game of TicTacToe with other players over an online connection."
+        },
+        {
+          "id": "chess_online",
+          "title": "Play Chess online against other players",
+          "description": "Let players play a complete game of Chess with other players over an online connection."
+        },
+        {
+          "id": "gomoku_online",
+          "title": "Play GoMoku online against other players",
+          "description": "Let players play a complete game of GoMoku with other players over an online connection."
+        }
+      ],
+      "rationale": "Separated each requested game and opponent mode so coverage gaps can be reported without implying that support for one game or mode supplies another.",
+      "confirmation_method": null,
+      "confirmed_capabilities": []
+    }
+  ],
+  "pending_confirmation_message": null,
+  "confirmed_capabilities": [],
+  "supporting_capabilities": {},
+  "supporting_existing_pool": {},
+  "supporting_withdrawals": {},
+  "active_retrieval_ids": [],
+  "supporting_discovery_rounds": 0,
+  "retrieval_rounds": [],
+  "initial_pass_snapshot": null,
+  "candidate_uris": {},
+  "candidate_results": {},
+  "search_queries": {},
+  "search_requested_k": {},
+  "rerank_requested_k": {},
+  "search_results": {},
+  "reranked_capabilities": [],
+  "candidate_expansions": {},
+  "inspected_attachments": {},
+  "selection_report": null,
+  "selection_annotations": [],
+  "selected_components": {},
+  "expansion": null,
+  "service_keys": {},
+  "deployment_decisions": {},
+  "secret_manifests": {},
+  "unresolved_values": [],
+  "validation_diagnostics": {},
+  "outcome": null,
+  "config_manifests": {},
+  "bundle_artifact_hash": null,
+  "final_compose_path": null,
+  "awaiting": {
+    "type": "capability_confirmation",
+    "rationale": "Separated each requested game and opponent mode so coverage gaps can be reported without implying that support for one game or mode supplies another."
+  },
+  "failure": null,
+  "created_at": "2026-10-29T11:02:49.675000",
+  "updated_at": "2026-10-29T11:02:55.603000"
+}

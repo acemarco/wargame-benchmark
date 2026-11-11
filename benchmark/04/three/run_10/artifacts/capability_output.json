@@ -1,0 +1,89 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a person play a chess game by making moves and seeing the current board and game state.",
+      "id": "chess_gameplay",
+      "title": "Play a game of chess"
+    },
+    {
+      "description": "Provide an automated opponent that chooses chess moves in response to the player's moves.",
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a person play a chess game by making moves and seeing the current board and game state.",
+          "id": "chess_gameplay",
+          "title": "Play a game of chess"
+        },
+        {
+          "description": "Provide an automated opponent that chooses chess moves in response to the player's moves.",
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a person play a chess game by making moves and seeing the current board and game state.",
+          "id": "chess_gameplay",
+          "title": "Play a game of chess"
+        },
+        {
+          "description": "Provide an automated opponent that chooses chess moves in response to the player's moves.",
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent"
+        }
+      ],
+      "rationale": "The request requires a playable chess game and an automated opponent; these are the two core user-facing behaviors."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a person play a chess game by making moves and seeing the current board and game state.",
+      "id": "chess_gameplay",
+      "title": "Play a game of chess"
+    },
+    {
+      "description": "Provide an automated opponent that chooses chess moves in response to the player's moves.",
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent"
+    }
+  ],
+  "session_id": "b756abb801534e83b44a3d96dfe65bff",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide a user-facing interactive interface through which a person can start a Chess game against the agent, submit human moves, and view current board and game-state updates. This supports the confirmed chess gameplay requirement because the inspected game engine exposes its gameplay operations only through asynchronous message events and its HTTP API documents health checks only; an actual player-facing client is needed to make those operations accessible to the person.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations: consumeMatchCreateRequested, consumeMoveSubmitted, publishStateUpdated; all gameplay interaction via RabbitMQ pub/sub",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "paths: only /health and /ready; description says all business logic flows via RabbitMQ",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "player_chess_interface",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially shortlisted and inspected candidate roots at discovery time are the Chess, GoMoku and TicTacToe agents and the game engine. Their documented business APIs are asynchronous events and the HTTP APIs are health probes. No inspected root in that pool is a player-facing client; the search results for the original capability had not yielded a shortlisted frontend root.",
+      "justification": "The confirmed gameplay behavior requires a person to make moves and see game state. The selected game engine has no HTTP player-facing business API; its documented game interface consists of broker events. That interface needs a player-facing client to expose the gameplay to a human.",
+      "required_by": [
+        "chess_gameplay"
+      ],
+      "title": "Player-facing chess interaction interface"
+    }
+  ],
+  "user_query": "Give me an application to play Chess against an AI opponent"
+}

@@ -1,0 +1,149 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play complete TicTacToe games, including applying the rules and determining valid moves and outcomes.",
+      "id": "tictactoe",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play complete Chess games, including applying the rules and determining valid moves and outcomes.",
+      "id": "chess",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play complete GoMoku games, including applying the rules and determining valid moves and outcomes.",
+      "id": "gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Play each requested game locally against a computer-controlled opponent.",
+      "id": "local_ai_opponent",
+      "title": "Play locally against an AI opponent"
+    },
+    {
+      "description": "Play each requested game with other players over an online connection.",
+      "id": "online_multiplayer",
+      "title": "Play online against other players"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play complete TicTacToe games, including applying the rules and determining valid moves and outcomes.",
+          "id": "tictactoe",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play complete Chess games, including applying the rules and determining valid moves and outcomes.",
+          "id": "chess",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play complete GoMoku games, including applying the rules and determining valid moves and outcomes.",
+          "id": "gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Play each requested game locally against a computer-controlled opponent.",
+          "id": "local_ai_opponent",
+          "title": "Play locally against an AI opponent"
+        },
+        {
+          "description": "Play each requested game with other players over an online connection.",
+          "id": "online_multiplayer",
+          "title": "Play online against other players"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play complete TicTacToe games, including applying the rules and determining valid moves and outcomes.",
+          "id": "tictactoe",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play complete Chess games, including applying the rules and determining valid moves and outcomes.",
+          "id": "chess",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play complete GoMoku games, including applying the rules and determining valid moves and outcomes.",
+          "id": "gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Play each requested game locally against a computer-controlled opponent.",
+          "id": "local_ai_opponent",
+          "title": "Play locally against an AI opponent"
+        },
+        {
+          "description": "Play each requested game with other players over an online connection.",
+          "id": "online_multiplayer",
+          "title": "Play online against other players"
+        }
+      ],
+      "rationale": "I separated the three requested game experiences from the two requested play modes so catalogue evidence can assess rules/game coverage and opponent/multiplayer behavior independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play complete TicTacToe games, including applying the rules and determining valid moves and outcomes.",
+      "id": "tictactoe",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play complete Chess games, including applying the rules and determining valid moves and outcomes.",
+      "id": "chess",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play complete GoMoku games, including applying the rules and determining valid moves and outcomes.",
+      "id": "gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Play each requested game locally against a computer-controlled opponent.",
+      "id": "local_ai_opponent",
+      "title": "Play locally against an AI opponent"
+    },
+    {
+      "description": "Play each requested game with other players over an online connection.",
+      "id": "online_multiplayer",
+      "title": "Play online against other players"
+    }
+  ],
+  "session_id": "27b766501b044299acdc5bcd6722d223",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register and authenticate players, issue/validate their credentials, and provide an authenticated player identity required for online matchmaking.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.receiveClientFrame description: matchmaking frames require prior successful login or token validation; components.schemas.MatchmakingJoinPayload description: authenticated connection required and user_id injected; AuthLoginRequestPayload and AuthLoginSuccessPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf: online_pvp requires user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "user_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially shortlisted and inspected graphs contain the frontend, WebSocket gateway, game engine, agents, and history service, but no identity/authentication provider. The gateway documents auth events but only routes requests; no selected graph provides account registration, credential verification, or token validation.",
+      "justification": "The requested online player-vs-player mode is gated on an authenticated WebSocket connection. The gateway API contract requires prior successful login or token validation for matchmaking and injects the authenticated user_id into matchmaking requests. This is an independently provided business behavior (account authentication and credential validation), not merely event wiring.",
+      "required_by": [
+        "online_multiplayer"
+      ],
+      "title": "Authenticate player accounts"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent and online against other players"
+}

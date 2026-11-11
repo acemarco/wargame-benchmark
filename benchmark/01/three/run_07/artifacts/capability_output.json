@@ -1,0 +1,69 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a user play a game of TicTacToe by viewing the board, making legal moves, and seeing the game state and outcome.",
+      "id": "play_tictactoe",
+      "title": "Play TicTacToe"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a user play a game of TicTacToe by viewing the board, making legal moves, and seeing the game state and outcome.",
+          "id": "play_tictactoe",
+          "title": "Play TicTacToe"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a user play a game of TicTacToe by viewing the board, making legal moves, and seeing the game state and outcome.",
+          "id": "play_tictactoe",
+          "title": "Play TicTacToe"
+        }
+      ],
+      "rationale": "This captures the requested game-playing behavior without assuming whether the opponent is a computer or another person."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a user play a game of TicTacToe by viewing the board, making legal moves, and seeing the game state and outcome.",
+      "id": "play_tictactoe",
+      "title": "Play TicTacToe"
+    }
+  ],
+  "session_id": "41dd4f51de9e41498d8650e51344de69",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide a user-facing interactive interface that displays a TicTacToe board and lets a player initiate a match and submit moves, then view game state and outcome.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "info.description; paths: only /health and /ready",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        },
+        {
+          "location": "info.description; operations consumeMatchCreateRequested, consumeMoveSubmitted; publishStateUpdated and publishMatchFinished",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "interactive_game_ui",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially shortlisted and inspected pool contains gameplay backends and move-selection services but no browser or other user-facing board interface. The Game Engine's HTTP contract exposes only health/readiness, while gameplay itself is broker events.",
+      "justification": "The selected gameplay provider documents its business interface as asynchronous broker events and its HTTP API as health/readiness only. The confirmed user experience also requires a way for a player to see the board and submit actions; this user-facing interface is independently provided behavior, not broker wiring or an inferred dependency.",
+      "required_by": [
+        "play_tictactoe"
+      ],
+      "title": "Interactive TicTacToe user interface"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe"
+}

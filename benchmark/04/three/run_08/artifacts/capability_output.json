@@ -1,0 +1,43 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a player make chess moves in a game and receive chess moves from an AI opponent in response.",
+      "id": "chess_play_against_ai",
+      "title": "Play chess against an AI opponent"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a player make chess moves in a game and receive chess moves from an AI opponent in response.",
+          "id": "chess_play_against_ai",
+          "title": "Play chess against an AI opponent"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a player make chess moves in a game and receive chess moves from an AI opponent in response.",
+          "id": "chess_play_against_ai",
+          "title": "Play chess against an AI opponent"
+        }
+      ],
+      "rationale": "This captures the requested user-facing behavior as one capability without assuming particular interface, rules engine, or AI implementation."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a player make chess moves in a game and receive chess moves from an AI opponent in response.",
+      "id": "chess_play_against_ai",
+      "title": "Play chess against an AI opponent"
+    }
+  ],
+  "session_id": "b976931915ad4c10a4b02d8c3ea19036",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play Chess against an AI opponent"
+}

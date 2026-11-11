@@ -1,0 +1,111 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play TicTacToe games online with another human player, with the game's turns and rules enforced.",
+      "id": "tictactoe_multiplayer",
+      "title": "Play TicTacToe online"
+    },
+    {
+      "description": "Play Chess games online with another human player, with the game's turns and rules enforced.",
+      "id": "chess_multiplayer",
+      "title": "Play Chess online"
+    },
+    {
+      "description": "Play GoMoku games online with another human player, with the game's turns and rules enforced.",
+      "id": "gomoku_multiplayer",
+      "title": "Play GoMoku online"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play TicTacToe games online with another human player, with the game's turns and rules enforced.",
+          "id": "tictactoe_multiplayer",
+          "title": "Play TicTacToe online"
+        },
+        {
+          "description": "Play Chess games online with another human player, with the game's turns and rules enforced.",
+          "id": "chess_multiplayer",
+          "title": "Play Chess online"
+        },
+        {
+          "description": "Play GoMoku games online with another human player, with the game's turns and rules enforced.",
+          "id": "gomoku_multiplayer",
+          "title": "Play GoMoku online"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play TicTacToe games online with another human player, with the game's turns and rules enforced.",
+          "id": "tictactoe_multiplayer",
+          "title": "Play TicTacToe online"
+        },
+        {
+          "description": "Play Chess games online with another human player, with the game's turns and rules enforced.",
+          "id": "chess_multiplayer",
+          "title": "Play Chess online"
+        },
+        {
+          "description": "Play GoMoku games online with another human player, with the game's turns and rules enforced.",
+          "id": "gomoku_multiplayer",
+          "title": "Play GoMoku online"
+        }
+      ],
+      "rationale": "The request names three distinct games and requires online play against other players, so each game's multiplayer gameplay is a separate user-facing capability."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play TicTacToe games online with another human player, with the game's turns and rules enforced.",
+      "id": "tictactoe_multiplayer",
+      "title": "Play TicTacToe online"
+    },
+    {
+      "description": "Play Chess games online with another human player, with the game's turns and rules enforced.",
+      "id": "chess_multiplayer",
+      "title": "Play Chess online"
+    },
+    {
+      "description": "Play GoMoku games online with another human player, with the game's turns and rules enforced.",
+      "id": "gomoku_multiplayer",
+      "title": "Play GoMoku online"
+    }
+  ],
+  "session_id": "80a106aab79b40f1bae49c03759a63b4",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register or authenticate player accounts and validate player identity so the WebSocket gateway can establish an authenticated connection required to join or leave online matchmaking queues.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.publishAuthLogin, operations.publishAuthRegister, operations.publishAuthTokenValidate; components.schemas.MatchmakingJoinPayload description states matchmaking requires an authenticated connection",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf[0]: online_pvp requires user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "online_player_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial pool includes gateway-side login/register/token-validation event operations, but no shortlisted service provides account verification or token validation. Thus gateway requests have no evidenced authentication provider in the initial pool.",
+      "justification": "The selected gateway's documented online matchmaking requires an authenticated connection, and its configuration requires user_login whenever online_pvp is enabled. Authentication is an independently provided business behavior needed to enable the unchanged online-player requirement; it is not yet supplied by any shortlisted graph.",
+      "required_by": [
+        "tictactoe_multiplayer",
+        "chess_multiplayer",
+        "gomoku_multiplayer"
+      ],
+      "title": "Authenticate players for online matchmaking"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku online against other players."
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/gomoku-agent/config.schema.json",
+  "title": "GoMoku Agent Service Configuration",
+  "description": "Pure-Python GoMoku move oracle. Difficulty maps to a strategy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rabbitmq", "agent", "difficulties", "log_level"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Editor hint pointing to this service-owned schema." },
+    "rabbitmq": {
+      "type": "object",
+      "description": "Broker connection, inbound move-request queue, and move-decision publishing settings.",
+      "additionalProperties": false,
+      "required": ["url", "exchange", "queue_name"],
+      "properties": {
+        "url":                  { "type": "string", "pattern": "^amqps?://[^\\s]+$", "description": "AMQP connection URL for move requests and decisions." },
+        "exchange":             { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events", "description": "Durable topic exchange used to receive requests and publish decisions." },
+        "dead_letter_exchange": { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events.dlx", "description": "Exchange to which this service's ingress queue dead-letters messages." },
+        "queue_name":           { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "gomoku-agent.ingress", "description": "Name of this service's durable move-request queue." },
+        "prefetch_count":       { "type": "integer", "minimum": 1, "maximum": 100, "default": 4, "description": "Maximum unacknowledged deliveries allowed on this service's AMQP channel." },
+        "connection_heartbeat_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 30, "description": "AMQP connection heartbeat interval in seconds." }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "description": "Move-request concurrency, computation deadline, and accepted board sizes.",
+      "additionalProperties": false,
+      "required": ["max_concurrent_requests", "request_timeout_seconds", "supported_board_sizes"],
+      "properties": {
+        "max_concurrent_requests":  { "type": "integer", "minimum": 1, "maximum": 100, "default": 4, "description": "Maximum move requests handled concurrently by this agent's semaphore." },
+        "request_timeout_seconds":  { "type": "integer", "minimum": 1, "maximum": 120, "default": 15, "description": "Seconds allowed for a move computation before the request times out." },
+        "supported_board_sizes":    {
+          "type": "array",
+          "description": "GoMoku board widths and heights accepted in move requests; other sizes are rejected.",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": { "enum": [15, 19] },
+          "default": [15, 19]
+        }
+      }
+    },
+    "difficulties": {
+      "type": "object",
+      "description": "Strategy profiles selected by the requested difficulty; disabled profiles reject requests.",
+      "additionalProperties": false,
+      "required": ["easy", "medium", "hard", "expert"],
+      "properties": {
+        "easy":   { "$ref": "#/$defs/level", "description": "Profile used for easy move requests.", "properties": { "strategy": { "default": "random" } } },
+        "medium": { "$ref": "#/$defs/level", "description": "Profile used for medium move requests.", "properties": { "strategy": { "default": "pattern" } } },
+        "hard": {
+          "$ref": "#/$defs/level",
+          "description": "Profile used for hard move requests.",
+          "properties": { "strategy": { "default": "minimax" } },
+          "if": { "properties": { "strategy": { "const": "minimax" } }, "required": ["strategy"] },
+          "then": { "properties": { "depth": { "default": 3 } } }
+        },
+        "expert": {
+          "$ref": "#/$defs/level",
+          "description": "Profile used for expert move requests.",
+          "properties": { "strategy": { "default": "mcts" } },
+          "if": { "properties": { "strategy": { "const": "mcts" } }, "required": ["strategy"] },
+          "then": { "properties": { "simulations": { "default": 5000 } } }
+        }
+      }
+    },
+    "log_level": { "enum": ["debug", "info", "warn", "error"], "default": "info", "description": "Minimum severity emitted by the GoMoku agent logger." }
+  },
+
+  "$defs": {
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "strategy"],
+      "properties": {
+        "enabled":    { "type": "boolean", "description": "When false, requests for this difficulty profile are rejected." },
+        "strategy":   { "enum": ["random", "pattern", "minimax", "mcts"], "description": "Move selection: random legal move; pattern scoring; depth-limited minimax; or Monte Carlo tree search. Non-random strategies first check for immediate wins or blocks." },
+        "depth":      { "type": "integer", "minimum": 1, "maximum": 3, "description": "Only for strategy=minimax; runtime caps search depth at 3." },
+        "simulations":{ "type": "integer", "minimum": 100, "maximum": 100000, "description": "Only for strategy=mcts." }
+      },
+      "allOf": [
+        {
+          "description": "depth is required and only valid for strategy=minimax.",
+          "if":   { "properties": { "strategy": { "const": "minimax" } }, "required": ["strategy"] },
+          "then": { "required": ["depth"], "not": { "required": ["simulations"] } }
+        },
+        {
+          "description": "simulations is required and only valid for strategy=mcts.",
+          "if":   { "properties": { "strategy": { "const": "mcts" } }, "required": ["strategy"] },
+          "then": { "required": ["simulations"], "not": { "required": ["depth"] } }
+        },
+        {
+          "description": "random and pattern must not define depth/simulations.",
+          "if":   { "properties": { "strategy": { "enum": ["random", "pattern"] } }, "required": ["strategy"] },
+          "then": { "not": { "anyOf": [ { "required": ["depth"] }, { "required": ["simulations"] } ] } }
+        }
+      ]
+    }
+  },
+
+  "allOf": [
+    {
+      "description": "At least one difficulty must be enabled.",
+      "anyOf": [
+        { "properties": { "difficulties": { "properties": { "easy":   { "properties": { "enabled": { "const": true } } } } } } },
+        { "properties": { "difficulties": { "properties": { "medium": { "properties": { "enabled": { "const": true } } } } } } },
+        { "properties": { "difficulties": { "properties": { "hard":   { "properties": { "enabled": { "const": true } } } } } } },
+        { "properties": { "difficulties": { "properties": { "expert": { "properties": { "enabled": { "const": true } } } } } } }
+      ]
+    }
+  ]
+}

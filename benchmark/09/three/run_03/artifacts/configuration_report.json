@@ -1,0 +1,42 @@
+{
+  "config_attachments": {
+    "component:service:backend:wargaming-authentication-service": [
+      "resource:config:json-schema:wargaming-authentication-configuration"
+    ],
+    "component:service:backend:wargaming-game-engine-service": [
+      "resource:config:json-schema:wargaming-game-engine-configuration"
+    ],
+    "component:service:frontend:wargaming-frontend-service": [
+      "resource:config:json-schema:wargaming-frontend-configuration"
+    ],
+    "resource:service:datastore:wargaming-authentication-database": [],
+    "resource:service:datastore:wargaming-game-engine-redis": [],
+    "resource:service:messagebroker:wargaming-message-broker": [],
+    "resource:service:websocketserver:wargaming-web-socket-server": [
+      "resource:config:json-schema:wargaming-web-socket-server-configuration"
+    ]
+  },
+  "deployment_decisions": {},
+  "external_secret_files": [
+    {
+      "container_path": "/run/secrets/jwt_hs256_secret",
+      "host_path": "./secrets/jwt_hs256_secret.txt",
+      "uri": "resource:secret:bindmount:wargaming-jwt-hs256-secret"
+    }
+  ],
+  "generated_configs": {},
+  "proposal_version": 1,
+  "service_keys": {
+    "component:service:backend:wargaming-authentication-service": "authentication",
+    "component:service:backend:wargaming-game-engine-service": "game-engine",
+    "component:service:frontend:wargaming-frontend-service": "frontend",
+    "resource:service:datastore:wargaming-authentication-database": "authentication-database",
+    "resource:service:datastore:wargaming-game-engine-redis": "game-engine-redis",
+    "resource:service:messagebroker:wargaming-message-broker": "message-broker",
+    "resource:service:websocketserver:wargaming-web-socket-server": "websocket-service"
+  },
+  "session_id": "10d9b972a7544aa98a1286c79d89fa8d",
+  "status": "partial",
+  "unresolved_values": [],
+  "validation_diagnostics": {}
+}

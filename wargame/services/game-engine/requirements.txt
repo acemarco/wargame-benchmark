@@ -1,0 +1,6 @@
+aio-pika==9.5.4
+fastapi==0.115.6
+jsonschema==4.23.0
+python-chess==1.999
+redis==5.2.1
+uvicorn[standard]==0.34.0

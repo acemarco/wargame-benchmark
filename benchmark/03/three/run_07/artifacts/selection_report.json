@@ -1,0 +1,140 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess-local": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "description: interactive browser client lists local player-versus-player games for Chess",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; GameMatchCreateRequestPayload (mode local_pvp); GameMoveSubmitted with Chess UCI move format",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishMatchCreated, publishMoveAccepted, publishStateUpdated, publishMatchFinished; game_type enum includes chess; Mode includes local_pvp; Chess move uses UCI; terminal outcomes include checkmate, stalemate, and insufficient_material",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.chess: enabled activates baseline local_pvp; fixed 8-by-8 board",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises account access, computer-opponent games, matchmaking, history, statistics, and leaderboards; these are not part of the request.",
+          "The game engine also supports TicTacToe and GoMoku, online matchmaking, and computer-agent coordination."
+        ],
+        "justification": "The frontend documents Chess local PvP, and the authoritative engine documents Chess gameplay, move validation, turn enforcement, and match outcomes. The client and engine contracts both specify UCI Chess moves. This assesses underlying providers only; combined runtime behavior is not verified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "gomoku-local": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "description: interactive browser client lists local player-versus-player games for GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; GameMatchCreateRequestPayload (mode local_pvp); GameMoveSubmitted; game_type enum includes gomoku",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishMatchCreated, publishMoveAccepted, publishStateUpdated, publishMatchFinished; game_type enum includes gomoku; Mode includes local_pvp; grid move and five_in_a_row result schemas",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.gomoku: enabled activates baseline local_pvp; board_size accepts 15 or 19",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises account access, computer-opponent games, matchmaking, history, statistics, and leaderboards; these are not part of the request.",
+          "The game engine also supports TicTacToe and Chess, online matchmaking, and computer-agent coordination."
+        ],
+        "justification": "The frontend documents GoMoku local PvP, and the game engine documents GoMoku rules, turns, move application, and win/draw outcomes for local_pvp games. The provider contract accepts the Gomoku game type and grid moves. The optional 15/19 board setting is configurable. Integration remains unverified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "tictactoe-local": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "description: interactive browser client lists local player-versus-player games for TicTacToe",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; GameMatchCreateRequestPayload (mode local_pvp; max two requesters); GameMoveSubmitted; client WebSocket frames",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishMatchCreated, publishMoveAccepted, publishStateUpdated, publishMatchFinished; GameType includes tictactoe; Mode includes local_pvp; move and terminal-result schemas",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.tictactoe: enabled activates baseline local_pvp; fixed 3-by-3 board",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "properties.features.local_pvp; properties.games_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises account access, computer-opponent games, matchmaking, history, statistics, and leaderboards; these are not part of the request.",
+          "The game engine also supports Chess and GoMoku, online matchmaking, and computer-agent coordination."
+        ],
+        "justification": "The frontend documents interactive local PvP for TicTacToe, while the authoritative game engine documents local_pvp, turn/rule enforcement, legal moves, and win/draw detection. Its AsyncAPI exposes match creation and move events for TicTacToe. This is provider coverage before integration, not proof that the composed services have been run together.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is deferred/skipped. The selected frontend (component:service:frontend:wargaming-frontend-service; config resource:config:json-schema:wargaming-frontend-configuration) must connect to the selected WebSocket gateway (resource:service:websocketserver:wargaming-web-socket-server; AsyncAPI api:asyncapi:wargaming-web-socket-server-asyncapi-spec) using the configured ws:// host/port/path. The gateway's server listener and frontend URL must agree, and users must be able to reach the published browser UI. This wiring has not been exercised.",
+      "The gateway (api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations publishMatchCreate and publishMoveSubmitted) and engine (api:asyncapi:wargaming-game-engine-asyncapi-spec operations consumeMatchCreateRequested and consumeMoveSubmitted) document matching game event routing patterns, same game-type/mode values, and compatible local_pvp create/move inputs. The return path likewise needs the gateway's lifecycle/move/state consumers wired to engine publish operations over the shared wargame.events exchange and /wargame virtual host. However, response/event correlation and full runtime payload compatibility have not been tested; Compose startup ordering is not readiness or successful application integration.",
+      "For actual same-screen two-human matches, configure the gateway feature local_pvp and all three games, and enable all three engine games. The gateway request schema permits two requesters and engine mode is local_pvp, but correct creation/render/turn-taking behavior across frontend, gateway, and engine still requires end-to-end verification. No adapter or service-code changes are generated."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-tictactoe-agent-service: computer-move oracle, not two-human local gameplay.",
+      "component:service:backend:wargaming-gomoku-agent-service: computer-move oracle, not two-human local gameplay.",
+      "component:service:backend:wargaming-chess-agent-service: computer-move oracle, not two-human local gameplay."
+    ],
+    "supporting_capabilities": {}
+  },
+  "session_id": "9fb57580cdb04d89815ea68056ed2c5e",
+  "status": "complete",
+  "supporting_requirements": [],
+  "supporting_resolution_summary": {
+    "chess-local": [],
+    "gomoku-local": [],
+    "tictactoe-local": []
+  },
+  "withdrawn_prerequisites": {}
+}

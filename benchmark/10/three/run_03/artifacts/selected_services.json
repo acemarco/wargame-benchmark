@@ -1,0 +1,177 @@
+{
+  "coverage_basis": "capability_before_integration",
+  "deployment_status": "not_verified",
+  "integration_status": "skipped",
+  "proposal_version": 1,
+  "selected_root_uris": [
+    "component:service:backend:wargaming-authentication-service",
+    "component:service:backend:wargaming-game-engine-service",
+    "component:service:backend:wargaming-game-statistics-service",
+    "component:service:frontend:wargaming-frontend-service"
+  ],
+  "selected_service_count": 9,
+  "selected_services": [
+    {
+      "capability_ids": [
+        "player_authentication"
+      ],
+      "direct_dependencies": [
+        "resource:service:datastore:wargaming-authentication-database",
+        "resource:service:messagebroker:wargaming-message-broker",
+        "resource:secret:bindmount:wargaming-jwt-hs256-secret"
+      ],
+      "kind": "Component",
+      "role": "selected_root",
+      "title": "Wargaming Authentication Service",
+      "uri": "component:service:backend:wargaming-authentication-service"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "online_chess",
+        "online_gomoku",
+        "online_tictactoe",
+        "per_game_statistics"
+      ],
+      "direct_dependencies": [
+        "resource:service:websocketserver:wargaming-web-socket-server"
+      ],
+      "kind": "Component",
+      "role": "selected_root",
+      "title": "Wargaming Frontend",
+      "uri": "component:service:frontend:wargaming-frontend-service"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "online_chess",
+        "online_gomoku",
+        "online_tictactoe"
+      ],
+      "direct_dependencies": [
+        "resource:service:messagebroker:wargaming-message-broker",
+        "resource:service:datastore:wargaming-game-engine-redis"
+      ],
+      "kind": "Component",
+      "role": "selected_root",
+      "title": "Wargaming Game Engine Service",
+      "uri": "component:service:backend:wargaming-game-engine-service"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "per_game_statistics"
+      ],
+      "direct_dependencies": [
+        "resource:service:messagebroker:wargaming-message-broker",
+        "resource:service:datastore:wargaming-game-statistics-database"
+      ],
+      "kind": "Component",
+      "role": "selected_root",
+      "title": "Wargaming Game Statistics Service",
+      "uri": "component:service:backend:wargaming-game-statistics-service"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "online_chess",
+        "online_gomoku",
+        "online_tictactoe"
+      ],
+      "direct_dependencies": [
+        "resource:volume:volumemount:wargaming-game-engine-redis-data"
+      ],
+      "kind": "Resource",
+      "role": "dependency",
+      "title": "Game Engine Redis",
+      "uri": "resource:service:datastore:wargaming-game-engine-redis"
+    },
+    {
+      "capability_ids": [
+        "player_authentication"
+      ],
+      "direct_dependencies": [
+        "resource:volume:volumemount:wargaming-authentication-database-data"
+      ],
+      "kind": "Resource",
+      "role": "dependency",
+      "title": "Wargaming Authentication Database",
+      "uri": "resource:service:datastore:wargaming-authentication-database"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "per_game_statistics"
+      ],
+      "direct_dependencies": [
+        "resource:volume:volumemount:wargaming-game-statistics-database-data"
+      ],
+      "kind": "Resource",
+      "role": "dependency",
+      "title": "Wargaming Game Statistics Database",
+      "uri": "resource:service:datastore:wargaming-game-statistics-database"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "online_chess",
+        "online_gomoku",
+        "online_tictactoe",
+        "per_game_statistics",
+        "player_authentication"
+      ],
+      "direct_dependencies": [
+        "resource:volume:volumemount:wargaming-message-broker-data"
+      ],
+      "kind": "Resource",
+      "role": "dependency",
+      "title": "Wargaming Message Broker",
+      "uri": "resource:service:messagebroker:wargaming-message-broker"
+    },
+    {
+      "capability_ids": [
+        "casual_and_ranked_games",
+        "online_chess",
+        "online_gomoku",
+        "online_tictactoe",
+        "per_game_statistics"
+      ],
+      "direct_dependencies": [
+        "resource:service:messagebroker:wargaming-message-broker"
+      ],
+      "kind": "Resource",
+      "role": "dependency",
+      "title": "Wargaming Web Socket Server",
+      "uri": "resource:service:websocketserver:wargaming-web-socket-server"
+    }
+  ],
+  "session_id": "92e1fcfa20084cb6b0961718809066e1",
+  "status": "selection_recorded",
+  "supporting_resources": [
+    {
+      "title": "Wargaming JWT HS256 Secret",
+      "type": "Secret",
+      "uri": "resource:secret:bindmount:wargaming-jwt-hs256-secret"
+    },
+    {
+      "title": "Wargaming Authentication Database Data",
+      "type": "Volume",
+      "uri": "resource:volume:volumemount:wargaming-authentication-database-data"
+    },
+    {
+      "title": "Game Engine Redis Data",
+      "type": "Volume",
+      "uri": "resource:volume:volumemount:wargaming-game-engine-redis-data"
+    },
+    {
+      "title": "Wargaming Game Statistics Database Data",
+      "type": "Volume",
+      "uri": "resource:volume:volumemount:wargaming-game-statistics-database-data"
+    },
+    {
+      "title": "Wargaming Message Broker Data",
+      "type": "Volume",
+      "uri": "resource:volume:volumemount:wargaming-message-broker-data"
+    }
+  ]
+}

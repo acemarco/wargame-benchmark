@@ -1,0 +1,9 @@
+authentication-database
+game-engine-redis
+message-broker
+websocket-service
+authentication
+frontend
+game-engine
+game-statistics-database
+game-statistics

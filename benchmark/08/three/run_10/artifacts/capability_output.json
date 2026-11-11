@@ -1,0 +1,173 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play a complete game of TicTacToe, including its rules and turn-by-turn game state.",
+      "id": "tictactoe-gameplay",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play a complete game of Chess, including its rules and turn-by-turn game state.",
+      "id": "chess-gameplay",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play a complete game of GoMoku, including its rules and turn-by-turn game state.",
+      "id": "gomoku-gameplay",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Allow two human players to take turns playing on the same machine in a local game.",
+      "id": "local-human-multiplayer",
+      "title": "Play locally with another person"
+    },
+    {
+      "description": "Allow a human to play against an AI opponent, with more than one difficulty mode.",
+      "id": "ai-opponent-difficulty",
+      "title": "Play against AI opponents at different difficulties"
+    },
+    {
+      "description": "Allow players to play the requested games against other people online.",
+      "id": "online-human-multiplayer",
+      "title": "Play online against other players"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play a complete game of TicTacToe, including its rules and turn-by-turn game state.",
+          "id": "tictactoe-gameplay",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play a complete game of Chess, including its rules and turn-by-turn game state.",
+          "id": "chess-gameplay",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play a complete game of GoMoku, including its rules and turn-by-turn game state.",
+          "id": "gomoku-gameplay",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Allow two human players to take turns playing on the same machine in a local game.",
+          "id": "local-human-multiplayer",
+          "title": "Play locally with another person"
+        },
+        {
+          "description": "Allow a human to play against an AI opponent, with more than one difficulty mode.",
+          "id": "ai-opponent-difficulty",
+          "title": "Play against AI opponents at different difficulties"
+        },
+        {
+          "description": "Allow players to play the requested games against other people online.",
+          "id": "online-human-multiplayer",
+          "title": "Play online against other players"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play a complete game of TicTacToe, including its rules and turn-by-turn game state.",
+          "id": "tictactoe-gameplay",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play a complete game of Chess, including its rules and turn-by-turn game state.",
+          "id": "chess-gameplay",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play a complete game of GoMoku, including its rules and turn-by-turn game state.",
+          "id": "gomoku-gameplay",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Allow two human players to take turns playing on the same machine in a local game.",
+          "id": "local-human-multiplayer",
+          "title": "Play locally with another person"
+        },
+        {
+          "description": "Allow a human to play against an AI opponent, with more than one difficulty mode.",
+          "id": "ai-opponent-difficulty",
+          "title": "Play against AI opponents at different difficulties"
+        },
+        {
+          "description": "Allow players to play the requested games against other people online.",
+          "id": "online-human-multiplayer",
+          "title": "Play online against other players"
+        }
+      ],
+      "rationale": "Separated the three requested game types from the play modes so catalogue coverage can be assessed independently for each underlying behavior."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play a complete game of TicTacToe, including its rules and turn-by-turn game state.",
+      "id": "tictactoe-gameplay",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play a complete game of Chess, including its rules and turn-by-turn game state.",
+      "id": "chess-gameplay",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play a complete game of GoMoku, including its rules and turn-by-turn game state.",
+      "id": "gomoku-gameplay",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Allow two human players to take turns playing on the same machine in a local game.",
+      "id": "local-human-multiplayer",
+      "title": "Play locally with another person"
+    },
+    {
+      "description": "Allow a human to play against an AI opponent, with more than one difficulty mode.",
+      "id": "ai-opponent-difficulty",
+      "title": "Play against AI opponents at different difficulties"
+    },
+    {
+      "description": "Allow players to play the requested games against other people online.",
+      "id": "online-human-multiplayer",
+      "title": "Play online against other players"
+    }
+  ],
+  "session_id": "9e9db018c6ca40deabf70312d65dc671",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register or log in online players and establish an authenticated identity that the WebSocket gateway can use for matchmaking requests.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "components.schemas.MatchmakingJoinPayload description: requires an authenticated connection; user_id is injected from that connection",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf description: online_pvp requires user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations.receiveClientFrame description: matchmaking frames require a connection authenticated by prior successful login or token validation",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "online-player-identity",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initial shortlisted graphs include frontend, WebSocket gateway, and game engine but no authentication provider. The inspected gateway API documents auth event publication/consumption, not credential verification or token issuance. Therefore this necessary behavior has no provider in the initial inspected pool.",
+      "justification": "Online matchmaking is part of the requested behavior, but the gateway contract requires an authenticated connection. The inspected initial shortlist contains no authentication service; the gateway only publishes auth requests to the broker and is not an authentication provider.",
+      "required_by": [
+        "online-human-multiplayer"
+      ],
+      "title": "Authenticate online players"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally with my friend on the same machine or against an AI opponent with different difficulty modes. I also want to play online games against other online players"
+}

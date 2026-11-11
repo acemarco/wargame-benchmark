@@ -1,0 +1,171 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play a complete game of TicTacToe locally against an AI opponent, including legal moves and game outcomes.",
+      "id": "tictactoe_ai",
+      "title": "Play TicTacToe against an AI opponent"
+    },
+    {
+      "description": "Play a complete game of Chess locally against an AI opponent, including legal moves and game outcomes.",
+      "id": "chess_ai",
+      "title": "Play Chess against an AI opponent"
+    },
+    {
+      "description": "Play a complete game of GoMoku locally against an AI opponent, including legal moves and game outcomes.",
+      "id": "gomoku_ai",
+      "title": "Play GoMoku against an AI opponent"
+    },
+    {
+      "description": "Play a complete TicTacToe game online with another human player, including shared game state and game outcomes.",
+      "id": "tictactoe_online",
+      "title": "Play TicTacToe online with other players"
+    },
+    {
+      "description": "Play a complete Chess game online with another human player, including shared game state and game outcomes.",
+      "id": "chess_online",
+      "title": "Play Chess online with other players"
+    },
+    {
+      "description": "Play a complete GoMoku game online with another human player, including shared game state and game outcomes.",
+      "id": "gomoku_online",
+      "title": "Play GoMoku online with other players"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play a complete game of TicTacToe locally against an AI opponent, including legal moves and game outcomes.",
+          "id": "tictactoe_ai",
+          "title": "Play TicTacToe against an AI opponent"
+        },
+        {
+          "description": "Play a complete game of Chess locally against an AI opponent, including legal moves and game outcomes.",
+          "id": "chess_ai",
+          "title": "Play Chess against an AI opponent"
+        },
+        {
+          "description": "Play a complete game of GoMoku locally against an AI opponent, including legal moves and game outcomes.",
+          "id": "gomoku_ai",
+          "title": "Play GoMoku against an AI opponent"
+        },
+        {
+          "description": "Play a complete TicTacToe game online with another human player, including shared game state and game outcomes.",
+          "id": "tictactoe_online",
+          "title": "Play TicTacToe online with other players"
+        },
+        {
+          "description": "Play a complete Chess game online with another human player, including shared game state and game outcomes.",
+          "id": "chess_online",
+          "title": "Play Chess online with other players"
+        },
+        {
+          "description": "Play a complete GoMoku game online with another human player, including shared game state and game outcomes.",
+          "id": "gomoku_online",
+          "title": "Play GoMoku online with other players"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play a complete game of TicTacToe locally against an AI opponent, including legal moves and game outcomes.",
+          "id": "tictactoe_ai",
+          "title": "Play TicTacToe against an AI opponent"
+        },
+        {
+          "description": "Play a complete game of Chess locally against an AI opponent, including legal moves and game outcomes.",
+          "id": "chess_ai",
+          "title": "Play Chess against an AI opponent"
+        },
+        {
+          "description": "Play a complete game of GoMoku locally against an AI opponent, including legal moves and game outcomes.",
+          "id": "gomoku_ai",
+          "title": "Play GoMoku against an AI opponent"
+        },
+        {
+          "description": "Play a complete TicTacToe game online with another human player, including shared game state and game outcomes.",
+          "id": "tictactoe_online",
+          "title": "Play TicTacToe online with other players"
+        },
+        {
+          "description": "Play a complete Chess game online with another human player, including shared game state and game outcomes.",
+          "id": "chess_online",
+          "title": "Play Chess online with other players"
+        },
+        {
+          "description": "Play a complete GoMoku game online with another human player, including shared game state and game outcomes.",
+          "id": "gomoku_online",
+          "title": "Play GoMoku online with other players"
+        }
+      ],
+      "rationale": "The request names three different games and two distinct opponent modes. Separating those requirements makes it possible to report per-game and per-mode coverage without implying that a game engine automatically provides AI or online play."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play a complete game of TicTacToe locally against an AI opponent, including legal moves and game outcomes.",
+      "id": "tictactoe_ai",
+      "title": "Play TicTacToe against an AI opponent"
+    },
+    {
+      "description": "Play a complete game of Chess locally against an AI opponent, including legal moves and game outcomes.",
+      "id": "chess_ai",
+      "title": "Play Chess against an AI opponent"
+    },
+    {
+      "description": "Play a complete game of GoMoku locally against an AI opponent, including legal moves and game outcomes.",
+      "id": "gomoku_ai",
+      "title": "Play GoMoku against an AI opponent"
+    },
+    {
+      "description": "Play a complete TicTacToe game online with another human player, including shared game state and game outcomes.",
+      "id": "tictactoe_online",
+      "title": "Play TicTacToe online with other players"
+    },
+    {
+      "description": "Play a complete Chess game online with another human player, including shared game state and game outcomes.",
+      "id": "chess_online",
+      "title": "Play Chess online with other players"
+    },
+    {
+      "description": "Play a complete GoMoku game online with another human player, including shared game state and game outcomes.",
+      "id": "gomoku_online",
+      "title": "Play GoMoku online with other players"
+    }
+  ],
+  "session_id": "1755117ea8804ac7984f3f16cb400308",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register or log in players, validate their session identity, and provide authenticated user identities required to join or leave online matchmaking queues for TicTacToe, Chess, and GoMoku.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "allOf: online_pvp requires user_login; features.user_login enables registration and login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations.receiveClientFrame description; MatchmakingJoinPayload / MatchmakingLeavePayload require an authenticated connection and inject user_id",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "authenticated_online_play",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially inspected candidate roots/graphs include the gateway, game engine, and game agents, but none provides user registration, login, or token validation. The gateway API describes requests and result events, not the authentication implementation.",
+      "justification": "The selected frontend's required WebSocket gateway exposes matchmaking only on authenticated connections, and its schema makes online_pvp contingent on user_login. The gateway's documented login, token-validation and authenticated matchmaking contract requires a separate authentication provider; this is a necessary supporting behavior for the unchanged online-play requirements.",
+      "required_by": [
+        "tictactoe_online",
+        "chess_online",
+        "gomoku_online"
+      ],
+      "title": "Authenticate players for online matchmaking"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent and online against other players"
+}

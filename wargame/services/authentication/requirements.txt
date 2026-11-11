@@ -1,0 +1,8 @@
+aio-pika==9.5.7
+asyncpg==0.30.0
+bcrypt==4.0.1
+fastapi==0.116.1
+jsonschema==4.25.1
+passlib==1.7.4
+PyJWT==2.10.1
+uvicorn==0.35.0

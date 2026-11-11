@@ -1,0 +1,352 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "channels.matchCreateRequested; channels.moveSubmitted; components.schemas.ChessAgentMoveRequestedPayload; components.schemas.Move",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The Game Engine documents authoritative Chess rules, playable match state, move validation and outcomes, and the AsyncAPI documents Chess/UCI moves and match events. The frontend supports Chess. The separate Chess Agent is selected for AI play, not necessary for the Chess game rules themselves.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      },
+      "gomoku_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "components.schemas.GomokuAgentMoveRequestedPayload; components.schemas.GameType; channels.moveSubmitted",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.properties.gomoku; board_size enum [15,19]",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The Game Engine provides authoritative GoMoku gameplay and match-state behavior, supports 15- and 19-board modes, and the frontend documents GoMoku play. The GoMoku Agent is selected separately for AI turns.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      },
+      "local_ai_opponent": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "components.schemas.Mode; operations.publishAgentMoveReq; components.schemas.AgentMoveRequestedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-tictactoe-agent-service"
+          },
+          {
+            "location": "operations.consumeMoveRequested; operations.publishMoveDecided",
+            "uri": "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-chess-agent-service"
+          },
+          {
+            "location": "operations.consumeMoveRequested; operations.publishMoveDecided",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-gomoku-agent-service"
+          },
+          {
+            "location": "operations.consumeMoveRequested; operations.publishMoveDecided",
+            "uri": "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The Engine and browser client document local computer-opponent play, and there is a game-specific AI move selector for each requested game. Each agent accepts a corresponding game position and returns a legal move; the engine's event schema carries Chess FEN/UCI or the grid-game coordinate forms. All three agent roots are needed for the complete requested game set.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-tictactoe-agent-service",
+          "component:service:backend:wargaming-chess-agent-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-tictactoe-agent-service",
+          "component:service:backend:wargaming-chess-agent-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ]
+      },
+      "online_multiplayer": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "operations.consumeMMJoin; operations.consumeMMLeave; channels.matchmakingJoinRequested; channels.matchmakingMatched",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.publishMatchmakingJoin; operations.publishMatchmakingLeave; components.schemas.MatchmakingJoinPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-authentication-service"
+          },
+          {
+            "location": "operations.consumeLogin; operations.publishLoginOk; operations.consumeTokenValidate; operations.publishTokenOk",
+            "uri": "api:asyncapi:wargaming-authentication-asyncapi-spec"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The Game Engine provides player-versus-player queues and matchmaking; the gateway/frontend provide client matchmaking and broadcast match updates. The gateway contract requires authentication for matchmaking, so the Authentication Service is included as an evidenced prerequisite. Coverage means these providers exist, not that the entire application has been integrated or externally reachable.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-authentication-service"
+        ]
+      },
+      "tictactoe_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "channels.matchCreateRequested; channels.moveSubmitted; components.schemas.GameType; components.schemas.Move; components.schemas.MoveAcceptedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The Game Engine documents authoritative TicTacToe rule enforcement, match state, move validation, turns and win/draw detection; its AsyncAPI documents TicTacToe match creation and row/column moves. The selected frontend is an interactive client supporting TicTacToe. This assesses providers before cross-service integration.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is explicitly deferred. Although the inspected AsyncAPI contracts document matching routes and broadly compatible payloads between the WebSocket gateway, Game Engine, and three agent services, event delivery, correlation, authentication, UI behavior, and runtime acceptance have not been tested. Do not treat this Compose selection as proof of a working combined application.",
+      "Wargaming WebSocket Service (resource:service:websocketserver:wargaming-web-socket-server; api:asyncapi:wargaming-web-socket-server-asyncapi-spec) accepts client game/matchmaking frames and publishes broker events. Wargaming Game Engine (component:service:backend:wargaming-game-engine-service; api:asyncapi:wargaming-game-engine-asyncapi-spec) consumes matching gameplay and matchmaking route patterns and publishes results. Needed wiring is the shared RabbitMQ exchange/vhost and matching event routing/correlation; exact operation behavior and client-state update handling remain unverified at runtime.",
+      "The Game Engine publishes agent.{gameType}.move.requested and consumes agent.{gameType}.move.decided (api:asyncapi:wargaming-game-engine-asyncapi-spec). TicTacToe, Chess, and GoMoku Agents consume/publish the game-specific routes in api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec, api:asyncapi:wargaming-chess-agent-asyncapi-spec, and api:asyncapi:wargaming-gomoku-agent-asyncapi-spec. Grid and Chess request/response schemas are contract-compatible, including Chess FEN/UCI and grid coordinates, but message dispatch, routing-key subscriptions and execution are unverified until integrated and tested.",
+      "The frontend config (resource:config:json-schema:wargaming-frontend-configuration) points a browser to a WebSocket URL, while the gateway config (resource:config:json-schema:wargaming-web-socket-server-configuration) configures its listener. A local ws://localhost endpoint works only for clients on the same host; remote players need a publicly reachable host/address, firewall and possibly TLS/DNS configuration. This Compose plan does not establish internet reachability or a remote-client URL.",
+      "Online matchmaking requires an authenticated gateway connection (api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations.receiveClientFrame and components.schemas.MatchmakingJoinPayload). The Authentication Service and gateway use corresponding auth event names, but their request_id-to-connection correlation and JWT validation flow have not been tested together. The auth contract describes login-success messages with access_token on a topic exchange and explicitly flags broadcast exposure (api:asyncapi:wargaming-authentication-asyncapi-spec components.schemas.LoginSuccessPayload); ensure credentials/tokens are not exposed to unintended broker consumers and verify recipient isolation before use.",
+      "Chess Agent configuration defaults Stockfish to /usr/games/stockfish (resource:config:json-schema:wargaming-chess-agent-configuration properties.stockfish.binary_path); the catalogue does not establish that the build context contains that executable. Service metadata/API documents a random legal-move fallback if Stockfish is unavailable. AI strength/runtime resource availability therefore needs validation in the built image.",
+      "Compose-published ports and service dependencies provide startup ordering only. No readiness checks, container health, game behavior, or cross-service integration tests are documented or generated."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-game-statistics-service — not selected; statistics, Elo and leaderboards are optional and not requested. The gateway's stats and leaderboard features will be disabled."
+    ],
+    "supporting_capabilities": {
+      "authenticated_player_identity": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-authentication-service"
+          },
+          {
+            "location": "operations.consumeRegister; operations.consumeLogin; operations.consumeTokenValidate; operations.publishLoginOk; operations.publishTokenOk",
+            "uri": "api:asyncapi:wargaming-authentication-asyncapi-spec"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The inspected Authentication Service provides registration, password-verified login, JWT issuance and token validation, returning a user identity for gateway-authenticated matchmaking. Its routes match the gateway's authentication event contract at the documented event-name level; runtime security and correlation behavior still require integration verification.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ]
+      },
+      "chess_ai_move_selection": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description",
+            "uri": "component:service:backend:wargaming-chess-agent-service"
+          },
+          {
+            "location": "components.schemas.MoveRequestedPayload; components.schemas.MoveDecidedPayload; operations.consumeMoveRequested; operations.publishMoveDecided",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The inspected Chess Agent accepts FEN, side-to-move and UCI history and emits a legal UCI move for easy through expert difficulties. Its message routes and payload fields match the Chess agent request/decision contract documented by the selected Game Engine. Availability of the Stockfish executable in the build remains runtime-dependent; the agent contract documents random legal-move fallback if Stockfish is unavailable.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:backend:wargaming-chess-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-chess-agent-service"
+        ]
+      }
+    }
+  },
+  "session_id": "d668005572bb448da6e5f64b2c2c2dff",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Provide Chess-specific AI move selection that accepts the engine's Chess position and history and returns a legal move, enabling local play against an AI in Chess.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "properties.games.properties.chess.properties.allow_agent_opponent.description",
+          "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+        },
+        {
+          "location": "components.schemas.ChessAgentMoveRequestedPayload; AgentMoveRequestedPayload; agentMoveRequested channel",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "chess_ai_move_selection",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial candidate pool contains the game engine and TicTacToe and GoMoku agents only; there is no Chess move selector among the expanded graphs. The Chess request schema shows engine emits FEN/UCI Chess requests requiring a matching provider.",
+      "justification": "The engine supports Chess local_vs_agent mode and publishes Chess-specific agent move requests, but none of the initially shortlisted and expanded candidate graphs provides Chess move-selection behavior. A Chess-specific provider is a technical prerequisite for the unchanged local AI Chess request.",
+      "required_by": [
+        "local_ai_opponent"
+      ],
+      "title": "Select legal Chess moves for an AI opponent"
+    },
+    {
+      "description": "Authenticate user accounts and provide a validated player identity to the online matchmaking gateway so players can join and leave online game queues.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.receiveClientFrame.description; components.schemas.MatchmakingJoinPayload.description; MatchmakingLeavePayload.description",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "operations.publishAuthLogin; broker.auth.login.requested; broker.auth.login.result",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "authenticated_player_identity",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "No expanded service in the inspected initial candidate graphs provides account authentication; the frontend can issue login frames but does not implement identity authentication. The WebSocket API explicitly requires authenticated state for queue join/leave.",
+      "justification": "The selected gateway exposes online matchmaking but its contract requires a successfully authenticated connection and injects authenticated user_id into matchmaking requests. This identity behavior is a prerequisite, not an optional UI feature.",
+      "required_by": [
+        "online_multiplayer"
+      ],
+      "title": "Authenticate online players and supply player identity"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "chess_gameplay": [],
+    "gomoku_gameplay": [],
+    "local_ai_opponent": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "chess_ai_move_selection",
+        "method": "supporting_search",
+        "required_by": [
+          "local_ai_opponent"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-chess-agent-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "online_multiplayer": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "authenticated_player_identity",
+        "method": "supporting_search",
+        "required_by": [
+          "online_multiplayer"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "tictactoe_gameplay": []
+  },
+  "withdrawn_prerequisites": {}
+}

@@ -1,0 +1,206 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "ai_opponent_difficulty": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: move selection with configurable random, heuristic, minimax, and perfect-minimax difficulty",
+            "uri": "component:service:backend:wargaming-tictactoe-agent-service"
+          },
+          {
+            "location": "properties.difficulties: enabled easy, medium, hard, expert profiles with distinct strategies",
+            "uri": "resource:config:json-schema:wargaming-tictactoe-agent-configuration"
+          },
+          {
+            "location": "operations consumeMoveRequested and publishMoveDecided; schemas MoveRequestedPayload and MoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description: legal UCI move selection at configurable easy, medium, hard, and expert difficulty",
+            "uri": "component:service:backend:wargaming-chess-agent-service"
+          },
+          {
+            "location": "properties.difficulties and properties.stockfish",
+            "uri": "resource:config:json-schema:wargaming-chess-agent-configuration"
+          },
+          {
+            "location": "operations consumeMoveRequested and publishMoveDecided; schemas MoveRequestedPayload and MoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description: easy, medium, hard, expert play using random, pattern, minimax, and Monte Carlo strategies",
+            "uri": "component:service:backend:wargaming-gomoku-agent-service"
+          },
+          {
+            "location": "properties.agent.supported_board_sizes and properties.difficulties",
+            "uri": "resource:config:json-schema:wargaming-gomoku-agent-configuration"
+          },
+          {
+            "location": "operations consumeMoveRequested and publishMoveDecided; schemas MoveRequestedPayload and MoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+          },
+          {
+            "location": "operations publishAgentMoveReq and consumeAgentMoveDecided; schemas AgentMoveRequestedPayload and AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "TicTacToe has an unbeatable perfect-minimax profile; GoMoku has expert Monte Carlo tree search; Chess has configurable Stockfish skill and thinking-time profiles."
+        ],
+        "justification": "The three agent services document move selection and multiple configurable difficulty profiles for their respective games; the Engine documents computer-opponent turn coordination. Chess difficulty effectiveness depends on the Stockfish executable being present; the catalogue documents random legal-move fallback if unavailable, so that runtime condition remains an uncertainty rather than verified behavior.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-tictactoe-agent-service",
+          "component:service:backend:wargaming-chess-agent-service",
+          "component:service:backend:wargaming-gomoku-agent-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-tictactoe-agent-service",
+          "component:service:backend:wargaming-chess-agent-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ]
+      },
+      "chess_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: authoritative gameplay, move validation, turn enforcement, win/draw detection for Chess",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "components.schemas.GameType, Move (Chess UCI), ChessAgentMoveRequestedPayload; operations consumeMoveSubmitted, publishMoveAccepted, publishMatchFinished",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The Engine also supports TicTacToe, GoMoku, online matchmaking, and agent coordination."
+        ],
+        "justification": "The Engine documents Chess rule enforcement and the API specifies Chess UCI moves, game outcomes, and turns. Full is provider coverage before integration, not a claim of an operational combined application.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "gomoku_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: authoritative GoMoku gameplay, move validation, turn enforcement, win/draw detection",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "components.schemas.GameType, GomokuAgentMoveRequestedPayload, GomokuBoard, Move; operations consumeMoveSubmitted, publishMoveAccepted, publishMatchFinished",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.gomoku: enables GoMoku; board_size enum [15,19]",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [
+          "The Engine supports two board sizes (15 and 19) and also supports TicTacToe, Chess, matchmaking, and agent coordination."
+        ],
+        "justification": "The Engine documents GoMoku rule enforcement and the API/schema document GoMoku moves, accepted board sizes, and game outcomes. Full indicates the provider exists; integration remains deferred.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "local_two_player": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: local player-versus-player play",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "components.schemas.GameMatchCreateRequestPayload.mode; description: local_pvp permits local two-human match creation on the same screen",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "components.schemas.Mode and MatchCreateRequestedPayload; mode local_pvp with up to two requesters",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description: creates matches, validates/applies moves, and enforces turns",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          }
+        ],
+        "extra_features": [
+          "The frontend/gateway also advertise online matchmaking, login, match history, statistics, and leaderboards; these are not requested and should not be enabled solely to satisfy this request."
+        ],
+        "justification": "The frontend provides the local game client, the gateway API explicitly allows same-screen local_pvp match creation, and the Engine provides match/rule behavior. This documents each provider, not verified client-to-gateway-to-engine interoperability.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "tictactoe_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: authoritative gameplay, move validation, turn enforcement, win/draw detection for TicTacToe",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "components.schemas.GameType, Move, TicTacToeAgentMoveRequestedPayload; operations consumeMoveSubmitted, publishMoveAccepted, publishMatchFinished",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The Engine also supports Chess, GoMoku, online matchmaking, and computer-agent turn coordination."
+        ],
+        "justification": "The Engine documents authoritative TicTacToe gameplay and its event contract supports TicTacToe move requests, legal move outcomes, turns, and terminal results. Full means the provider is found; it does not establish that the independently deployed client and services have been tested together.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is skipped. The intended local client-to-game path still requires consistent configuration and runtime verification: Wargaming Frontend (component:service:frontend:wargaming-frontend-service; resource:config:json-schema:wargaming-frontend-configuration, websocket_url) -> WebSocket gateway (resource:service:websocketserver:wargaming-web-socket-server; api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations receiveClientFrame/publishMatchCreate/publishMoveSubmitted/consumeGameState/consumeMoveResult) -> Game Engine (component:service:backend:wargaming-game-engine-service; api:asyncapi:wargaming-game-engine-asyncapi-spec operations consumeMatchCreateRequested/consumeMoveSubmitted/publishStateUpdated/publishMoveAccepted). The client uses WS frames while backend business operations use RabbitMQ events; the documented gateway bridge supports this mapping, but no end-to-end exchange was executed. Configure the frontend's URL and the gateway's listen endpoint consistently; route the same broker/exchange and event types across services.",
+      "Computer-move flow also requires explicit broker/topic and payload wiring: Game Engine (api:asyncapi:wargaming-game-engine-asyncapi-spec operations publishAgentMoveReq/consumeAgentMoveDecided and schemas ChessAgentMoveRequestedPayload, TicTacToeAgentMoveRequestedPayload, GomokuAgentMoveRequestedPayload/AgentMoveDecidedPayload) to each agent's AsyncAPI (Chess: api:asyncapi:wargaming-chess-agent-asyncapi-spec; TicTacToe: api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec; GoMoku: api:asyncapi:wargaming-gomoku-agent-asyncapi-spec; each exposes consumeMoveRequested/publishMoveDecided). Names, game-type enums, difficulty enums, and documented move formats appear alignable. The Engine and gateway feature flags, enabled games, agent-enabled modes, agent supported GoMoku board sizes, queue names, and topic subscriptions must be kept consistent. Although contracts document matching values, service-to-service behavior remains untested; event wiring/config changes may be needed if runtime implementations differ.",
+      "Chess difficulty levels rely on Stockfish per resource:config:json-schema:wargaming-chess-agent-configuration properties.stockfish and api:asyncapi:wargaming-chess-agent-asyncapi-spec description. The service documents a random legal-move fallback when Stockfish is unavailable; catalogue evidence does not establish that the selected build includes the executable at the configured path. Therefore meaningful Chess difficulty differentiation is not verified; adapter-only changes cannot fix a missing engine, and changing the service/build may be necessary."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-game-history-service — history/replay is not requested; omitting this root and its database avoids unrelated deployment.",
+      "Other shortlisted agent roots are not required for game rules or local PvP; only the three game-specific agents are retained for AI difficulty coverage.",
+      "Online matchmaking, authentication, statistics, and leaderboard behavior advertised by the frontend are optional and are not selected as requested capabilities."
+    ],
+    "supporting_capabilities": {}
+  },
+  "session_id": "1758cd0e062d49f2b9e866d824386ce9",
+  "status": "complete",
+  "supporting_requirements": [],
+  "supporting_resolution_summary": {
+    "ai_opponent_difficulty": [],
+    "chess_gameplay": [],
+    "gomoku_gameplay": [],
+    "local_two_player": [],
+    "tictactoe_gameplay": []
+  },
+  "withdrawn_prerequisites": {}
+}

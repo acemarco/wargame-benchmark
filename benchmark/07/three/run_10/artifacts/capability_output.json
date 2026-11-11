@@ -1,0 +1,149 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play complete TicTacToe games, with the board state and legal moves governed by TicTacToe rules.",
+      "id": "tictactoe_gameplay",
+      "title": "TicTacToe gameplay"
+    },
+    {
+      "description": "Play complete Chess games, with the board state and legal moves governed by Chess rules.",
+      "id": "chess_gameplay",
+      "title": "Chess gameplay"
+    },
+    {
+      "description": "Play complete GoMoku games, with the board state and legal moves governed by GoMoku rules.",
+      "id": "gomoku_gameplay",
+      "title": "GoMoku gameplay"
+    },
+    {
+      "description": "Play locally against an AI opponent for each of the requested games.",
+      "id": "local_ai_opponent",
+      "title": "Local AI opponent"
+    },
+    {
+      "description": "Play each of the requested games online against other human players.",
+      "id": "online_multiplayer",
+      "title": "Online multiplayer"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play complete TicTacToe games, with the board state and legal moves governed by TicTacToe rules.",
+          "id": "tictactoe_gameplay",
+          "title": "TicTacToe gameplay"
+        },
+        {
+          "description": "Play complete Chess games, with the board state and legal moves governed by Chess rules.",
+          "id": "chess_gameplay",
+          "title": "Chess gameplay"
+        },
+        {
+          "description": "Play complete GoMoku games, with the board state and legal moves governed by GoMoku rules.",
+          "id": "gomoku_gameplay",
+          "title": "GoMoku gameplay"
+        },
+        {
+          "description": "Play locally against an AI opponent for each of the requested games.",
+          "id": "local_ai_opponent",
+          "title": "Local AI opponent"
+        },
+        {
+          "description": "Play each of the requested games online against other human players.",
+          "id": "online_multiplayer",
+          "title": "Online multiplayer"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play complete TicTacToe games, with the board state and legal moves governed by TicTacToe rules.",
+          "id": "tictactoe_gameplay",
+          "title": "TicTacToe gameplay"
+        },
+        {
+          "description": "Play complete Chess games, with the board state and legal moves governed by Chess rules.",
+          "id": "chess_gameplay",
+          "title": "Chess gameplay"
+        },
+        {
+          "description": "Play complete GoMoku games, with the board state and legal moves governed by GoMoku rules.",
+          "id": "gomoku_gameplay",
+          "title": "GoMoku gameplay"
+        },
+        {
+          "description": "Play locally against an AI opponent for each of the requested games.",
+          "id": "local_ai_opponent",
+          "title": "Local AI opponent"
+        },
+        {
+          "description": "Play each of the requested games online against other human players.",
+          "id": "online_multiplayer",
+          "title": "Online multiplayer"
+        }
+      ],
+      "rationale": "I separated each requested game’s rule-governed gameplay from the two play modes, so the catalogue can assess game support and AI/online behavior independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play complete TicTacToe games, with the board state and legal moves governed by TicTacToe rules.",
+      "id": "tictactoe_gameplay",
+      "title": "TicTacToe gameplay"
+    },
+    {
+      "description": "Play complete Chess games, with the board state and legal moves governed by Chess rules.",
+      "id": "chess_gameplay",
+      "title": "Chess gameplay"
+    },
+    {
+      "description": "Play complete GoMoku games, with the board state and legal moves governed by GoMoku rules.",
+      "id": "gomoku_gameplay",
+      "title": "GoMoku gameplay"
+    },
+    {
+      "description": "Play locally against an AI opponent for each of the requested games.",
+      "id": "local_ai_opponent",
+      "title": "Local AI opponent"
+    },
+    {
+      "description": "Play each of the requested games online against other human players.",
+      "id": "online_multiplayer",
+      "title": "Online multiplayer"
+    }
+  ],
+  "session_id": "73912c92e2b449708b3ef39c3128bebd",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register and authenticate player accounts and validate an authenticated session/token so players can join or leave online matchmaking queues.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "allOf: online_pvp requires user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations.receiveClientFrame; matchmaking.join and matchmaking.leave require authenticated connection; publishAuthLogin, publishAuthRegister, publishAuthTokenValidate; channels broker.auth.*",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "online_player_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The expanded and inspected initial candidate graphs include the frontend, WebSocket gateway, game engine, and agents, but none provides account registration/login or token validation; the gateway only publishes and consumes authentication events.",
+      "justification": "The WebSocket gateway configuration requires user_login when online_pvp is enabled, and the gateway's documented matchmaking join/leave operations require an authenticated connection. Authentication is therefore a technical prerequisite for online multiplayer rather than an optional feature.",
+      "required_by": [
+        "online_multiplayer"
+      ],
+      "title": "Player account authentication"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent and online against other players"
+}

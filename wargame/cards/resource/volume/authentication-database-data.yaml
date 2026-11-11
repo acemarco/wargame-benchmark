@@ -1,0 +1,14 @@
+kind: Resource
+type: Volume
+category: VolumeMount
+
+uri: "resource:volume:volumemount:wargaming-authentication-database-data"
+
+metadata: 
+  title: Wargaming Authentication Database Data
+  description: >-
+    Persistent Docker volume mounted at PostgreSQL's data directory for
+    Wargaming user accounts, password hashes, and authentication database state.
+
+name: auth-db-data
+container-path: /var/lib/postgresql/data

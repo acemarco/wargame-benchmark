@@ -1,0 +1,345 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "computer_opponents": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: GoMoku move selection; easy/medium/hard/expert strategies and immediate win/block detection",
+            "uri": "component:service:backend:wargaming-gomoku-agent-service"
+          },
+          {
+            "location": "operations consumeMoveRequested and publishMoveDecided; MoveRequestedPayload supports GoMoku boards of size 15 or 19",
+            "uri": "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+          },
+          {
+            "location": "operations publishAgentMoveReq and consumeAgentMoveDecided; GomokuAgentMoveRequestedPayload and local_vs_agent mode",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "games.gomoku.allow_agent_opponent",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [
+          "Four documented difficulty profiles; the agent also supports two board sizes."
+        ],
+        "justification": "The GoMoku agent implements computer move selection; the game engine has a local_vs_agent mode and coordinates agent turns, with the frontend as the documented interactive client. Agent routing and runtime payload compatibility remain untested.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-gomoku-agent-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ]
+      },
+      "elo_leaderboard": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchFinished, consumeLeaderboardReq, publishLeaderboard; LeaderboardEntry contains rank, username, Elo, and games_played",
+            "uri": "api:asyncapi:wargaming-game-statistics-asyncapi-spec"
+          },
+          {
+            "location": "elo.ranked_only; Elo updates require rated completion as governed by configuration",
+            "uri": "resource:config:json-schema:wargaming-game-statistics-configuration"
+          },
+          {
+            "location": "operations publishLeaderboard and consumeLeaderboard; LeaderboardPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "Per-game Elo updates, current/peak ratings, provisional status, and top-N leaderboards."
+        ],
+        "justification": "The statistics service provides GoMoku Elo updates and leaderboard results, while the frontend advertises leaderboard presentation. Ranked Elo requires identified human participants and ranked match facts; public availability and event wiring have not been verified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-statistics-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-statistics-service"
+        ]
+      },
+      "game_history": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchStarted, consumeMatchFinished, consumeMatchAbandoned, consumeMoveAccepted, consumeUserListRequest, publishUserList; MatchSummary and MatchDetail",
+            "uri": "api:asyncapi:wargaming-game-history-asyncapi-spec"
+          },
+          {
+            "location": "operations publishHistoryList/publishHistoryDetail and consumeHistoryList/consumeHistoryDetail",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description: match history UI",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          }
+        ],
+        "extra_features": [
+          "Authorized match details and replay move data."
+        ],
+        "justification": "The history service provides durable GoMoku match records, paginated user history and match details; the frontend documents history presentation. Event ingestion and identity attribution still require integration validation.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-history-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-history-service"
+        ]
+      },
+      "local_gomoku": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser GoMoku client supporting local player-versus-player play",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "channels matchCreateRequested and moveSubmitted; Mode local_pvp; GoMoku game type and match/move operations",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "Frontend also advertises computer opponents, online matchmaking, history, statistics, and leaderboards; engine supports TicTacToe and Chess as well as GoMoku."
+        ],
+        "justification": "The frontend documents same-screen local player-versus-player GoMoku; the authoritative engine exposes local_pvp match creation and GoMoku move validation/state handling. This is provider coverage before cross-service wiring is verified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "online_multiplayer": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: online matchmaking and move submission",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations consumeMMJoin, consumeMMLeave, publishMMQueued, publishMMMatched; MatchmakingJoinPayload and online_pvp/online_pvp_ranked modes",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "games.gomoku.allow_online_pvp and games.gomoku.allow_ranked",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [
+          "Casual and ranked queues; engine also supports other game types."
+        ],
+        "justification": "The engine provides GoMoku online matchmaking and authoritative gameplay, and the frontend documents an online matchmaking client. This establishes underlying providers, not public internet hosting or verified end-to-end interoperation.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "player_statistics": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchFinished, consumeStatsUserReq, publishStatsUser; PerGameStats includes GoMoku games, wins/losses/draws, win rate, current/peak Elo, and streak",
+            "uri": "api:asyncapi:wargaming-game-statistics-asyncapi-spec"
+          },
+          {
+            "location": "operations publishStatsUser and consumeStatsUser; StatsUserPayload and StatsUserProduced",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description: player statistics UI",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          }
+        ],
+        "extra_features": [
+          "Statistics also include Elo, provisional status, streak, and per-game results."
+        ],
+        "justification": "The statistics service documents per-game GoMoku aggregates and queries; the frontend documents player-statistics presentation. Attribution depends on match facts carrying identified user IDs, and integration is deferred.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-statistics-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-statistics-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration status is deferred/skipped. The selected frontend (component:service:frontend:wargaming-frontend-service) connects to the WebSocket gateway (resource:service:websocketserver:wargaming-web-socket-server) using the gateway AsyncAPI ws.client `/ws` frames; configure the browser-facing endpoint consistently. The local Compose endpoint is not by itself an internet-hosted service; remote play requires deployment with a reachable public endpoint, firewall/DNS and secure WSS/TLS setup, which is not established by these service cards.",
+      "The gateway (api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations publishMatchCreate/publishMoveSubmitted/receiveClientFrame) and engine (api:asyncapi:wargaming-game-engine-asyncapi-spec operations consumeMatchCreateRequested/consumeMoveSubmitted and publish lifecycle/state/results) share the documented `wargame.events` topic routes and broadly matching GoMoku mode/game enums. Actual broker subscriptions, event correlation by request_id and broadcasts to the correct WebSocket participants have not been executed or verified.",
+      "GoMoku computer-turn bridge: the engine API publishes `agent.gomoku.move.requested` and consumes `agent.gomoku.move.decided`; the GoMoku agent API consumes/publishes those same routes. Their GoMoku board and move schemas document compatible color-cell and row/col shapes for 15/19 boards, but runtime payload equivalence, queue bindings and decision round-trip are untested; do not claim that agent play works end-to-end yet.",
+      "History/statistics/leaderboard bridge: gateway operations publish history.user.list.requested, history.match.detail.requested, stats.user.requested and leaderboard.<gameType>.requested and consume their `.produced` results. History and statistics APIs document matching routes, but subscriptions, request_id propagation/correlation, result delivery and actual history ingestion from engine match lifecycle/move events are not validated.",
+      "Identity and ratings: gateway (api:asyncapi:wargaming-web-socket-server-asyncapi-spec) publishes auth requests and consumes auth results; Authentication (api:asyncapi:wargaming-authentication-asyncapi-spec) documents the corresponding routing keys. The auth success event contains access/refresh tokens on the shared broker exchange; review broker access and ensure token results are delivered only to the correlated client. No auth/login runtime test has been performed.",
+      "Statistics and Elo depend on completed match events carrying the same stable user IDs used by authenticated queries. The statistics API rates only eligible identified human match participants and, with `elo.ranked_only` enabled, only ranked matches; ensure ranked GoMoku matchmaking is enabled and submits ranked=true. Gateway configuration only advertises the ranked UI option and its API explicitly says it does not independently reject requests when the ranked flag conflicts with the feature setting.",
+      "The gateway injects the authenticated identity for the first match requester; the documented local two-person match path does not establish distinct authenticated identities for both local players. Therefore per-player attribution for local/agent matches and Elo for non-ranked or non-human matches is not assured; transforming messages alone may be insufficient and service/application changes may be needed if those modes must contribute to identified individual statistics.",
+      "All services communicate asynchronously through pure pub/sub; matching topic names do not establish dependencies or request/reply semantics. Compose startup ordering will not establish readiness, and the combined application has not been launched or behavior-tested."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "The shortlisted TicTacToe and Chess agent services were not selected: their documented move-selection behavior is for different games, not GoMoku; the GoMoku agent is the evidenced matching provider."
+    ],
+    "supporting_capabilities": {
+      "account_authentication": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeLogin, consumeRegister, consumeTokenValidate; publishLoginOk, publishRegisterOk, publishTokenOk and failure results",
+            "uri": "api:asyncapi:wargaming-authentication-asyncapi-spec"
+          },
+          {
+            "location": "metadata.description: account registration/login, JWT issuance and token validation",
+            "uri": "component:service:backend:wargaming-authentication-service"
+          },
+          {
+            "location": "features.user_login and constraints requiring login for online_pvp, history and statistics",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The authentication service provides the account/token behavior required by the selected gateway's documented authenticated online, history and statistics flows. Its service configuration requires the separately documented JWT secret mount; cross-service authentication is not tested.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ]
+      }
+    }
+  },
+  "session_id": "dc8ec392e9ef432fb656935f883c6840",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Register and authenticate player accounts, issue and validate login tokens, and associate authenticated player identities with online matchmaking, statistics, history, and leaderboard requests.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "features.user_login; schema allOf constraints require user_login when online_pvp, history, or statistics is enabled",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations publishAuthRegister, publishAuthLogin, publishAuthTokenValidate; receiveClientFrame description states matchmaking/history/statistics/leaderboard require an authenticated connection; AuthLoginRequestPayload and AuthTokenValidateRequestPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "account_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "None of the initially shortlisted and expanded roots implement registration/login/token validation. The gateway API describes publishing auth requests but its closure has no authentication service; this requirement was discovered in inspection.",
+      "justification": "The selected gateway config and documented client operations require authenticated user identities for the requested online modes, player stats, history, and leaderboard. The candidate pool does not yet include an account authentication provider, so this is a technical prerequisite for unchanged requested behavior.",
+      "required_by": [
+        "online_multiplayer",
+        "player_statistics",
+        "game_history",
+        "elo_leaderboard"
+      ],
+      "title": "Player account authentication"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "computer_opponents": [],
+    "elo_leaderboard": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "account_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "online_multiplayer",
+          "player_statistics",
+          "game_history",
+          "elo_leaderboard"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "game_history": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "account_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "online_multiplayer",
+          "player_statistics",
+          "game_history",
+          "elo_leaderboard"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "local_gomoku": [],
+    "online_multiplayer": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "account_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "online_multiplayer",
+          "player_statistics",
+          "game_history",
+          "elo_leaderboard"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "player_statistics": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "account_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "online_multiplayer",
+          "player_statistics",
+          "game_history",
+          "elo_leaderboard"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

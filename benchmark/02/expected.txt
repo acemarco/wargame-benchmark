@@ -1,0 +1,5 @@
+message-broker
+websocket-service
+frontend
+game-engine-redis
+game-engine

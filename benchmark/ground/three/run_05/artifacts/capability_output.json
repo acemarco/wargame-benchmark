@@ -1,0 +1,237 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play complete games of TicTacToe, GoMoku, and Chess, including legal moves and game outcomes.",
+      "id": "play_board_games",
+      "title": "Play TicTacToe, GoMoku, and Chess"
+    },
+    {
+      "description": "Play a game with another person sharing the same machine.",
+      "id": "local_play",
+      "title": "Play locally with friends"
+    },
+    {
+      "description": "Play against computer-controlled opponents with selectable difficulty settings.",
+      "id": "computer_opponent",
+      "title": "Play against computer opponents"
+    },
+    {
+      "description": "Play games against other online players in a casual mode that does not affect the player's Elo record.",
+      "id": "online_casual_play",
+      "title": "Play online casually"
+    },
+    {
+      "description": "Compete against other online players in ranked mode, with results affecting the player's Elo record.",
+      "id": "online_ranked_play",
+      "title": "Play online ranked games"
+    },
+    {
+      "description": "Sign up and log in to an account so that the player's game records and related personal data can be stored.",
+      "id": "account_and_persistent_game_data",
+      "title": "Create an account and retain game data"
+    },
+    {
+      "description": "Review the player's previous games, including date, game type, winner, and total moves.",
+      "id": "game_history",
+      "title": "Review past games"
+    },
+    {
+      "description": "View player statistics including Elo, win rate, and total wins, losses, and draws.",
+      "id": "player_statistics",
+      "title": "Track player statistics"
+    },
+    {
+      "description": "View online-player leaderboards based on Elo, separately for TicTacToe, GoMoku, and Chess.",
+      "id": "game_leaderboards",
+      "title": "View Elo leaderboards by game type"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play complete games of TicTacToe, GoMoku, and Chess, including legal moves and game outcomes.",
+          "id": "play_board_games",
+          "title": "Play TicTacToe, GoMoku, and Chess"
+        },
+        {
+          "description": "Play a game with another person sharing the same machine.",
+          "id": "local_play",
+          "title": "Play locally with friends"
+        },
+        {
+          "description": "Play against computer-controlled opponents with selectable difficulty settings.",
+          "id": "computer_opponent",
+          "title": "Play against computer opponents"
+        },
+        {
+          "description": "Play games against other online players in a casual mode that does not affect the player's Elo record.",
+          "id": "online_casual_play",
+          "title": "Play online casually"
+        },
+        {
+          "description": "Compete against other online players in ranked mode, with results affecting the player's Elo record.",
+          "id": "online_ranked_play",
+          "title": "Play online ranked games"
+        },
+        {
+          "description": "Sign up and log in to an account so that the player's game records and related personal data can be stored.",
+          "id": "account_and_persistent_game_data",
+          "title": "Create an account and retain game data"
+        },
+        {
+          "description": "Review the player's previous games, including date, game type, winner, and total moves.",
+          "id": "game_history",
+          "title": "Review past games"
+        },
+        {
+          "description": "View player statistics including Elo, win rate, and total wins, losses, and draws.",
+          "id": "player_statistics",
+          "title": "Track player statistics"
+        },
+        {
+          "description": "View online-player leaderboards based on Elo, separately for TicTacToe, GoMoku, and Chess.",
+          "id": "game_leaderboards",
+          "title": "View Elo leaderboards by game type"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play complete games of TicTacToe, GoMoku, and Chess, including legal moves and game outcomes.",
+          "id": "play_board_games",
+          "title": "Play TicTacToe, GoMoku, and Chess"
+        },
+        {
+          "description": "Play a game with another person sharing the same machine.",
+          "id": "local_play",
+          "title": "Play locally with friends"
+        },
+        {
+          "description": "Play against computer-controlled opponents with selectable difficulty settings.",
+          "id": "computer_opponent",
+          "title": "Play against computer opponents"
+        },
+        {
+          "description": "Play games against other online players in a casual mode that does not affect the player's Elo record.",
+          "id": "online_casual_play",
+          "title": "Play online casually"
+        },
+        {
+          "description": "Compete against other online players in ranked mode, with results affecting the player's Elo record.",
+          "id": "online_ranked_play",
+          "title": "Play online ranked games"
+        },
+        {
+          "description": "Sign up and log in to an account so that the player's game records and related personal data can be stored.",
+          "id": "account_and_persistent_game_data",
+          "title": "Create an account and retain game data"
+        },
+        {
+          "description": "Review the player's previous games, including date, game type, winner, and total moves.",
+          "id": "game_history",
+          "title": "Review past games"
+        },
+        {
+          "description": "View player statistics including Elo, win rate, and total wins, losses, and draws.",
+          "id": "player_statistics",
+          "title": "Track player statistics"
+        },
+        {
+          "description": "View online-player leaderboards based on Elo, separately for TicTacToe, GoMoku, and Chess.",
+          "id": "game_leaderboards",
+          "title": "View Elo leaderboards by game type"
+        }
+      ],
+      "rationale": "Separated playing modes and account-based records/statistics into distinct user-visible behaviors so catalogue evidence can assess each independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play complete games of TicTacToe, GoMoku, and Chess, including legal moves and game outcomes.",
+      "id": "play_board_games",
+      "title": "Play TicTacToe, GoMoku, and Chess"
+    },
+    {
+      "description": "Play a game with another person sharing the same machine.",
+      "id": "local_play",
+      "title": "Play locally with friends"
+    },
+    {
+      "description": "Play against computer-controlled opponents with selectable difficulty settings.",
+      "id": "computer_opponent",
+      "title": "Play against computer opponents"
+    },
+    {
+      "description": "Play games against other online players in a casual mode that does not affect the player's Elo record.",
+      "id": "online_casual_play",
+      "title": "Play online casually"
+    },
+    {
+      "description": "Compete against other online players in ranked mode, with results affecting the player's Elo record.",
+      "id": "online_ranked_play",
+      "title": "Play online ranked games"
+    },
+    {
+      "description": "Sign up and log in to an account so that the player's game records and related personal data can be stored.",
+      "id": "account_and_persistent_game_data",
+      "title": "Create an account and retain game data"
+    },
+    {
+      "description": "Review the player's previous games, including date, game type, winner, and total moves.",
+      "id": "game_history",
+      "title": "Review past games"
+    },
+    {
+      "description": "View player statistics including Elo, win rate, and total wins, losses, and draws.",
+      "id": "player_statistics",
+      "title": "Track player statistics"
+    },
+    {
+      "description": "View online-player leaderboards based on Elo, separately for TicTacToe, GoMoku, and Chess.",
+      "id": "game_leaderboards",
+      "title": "View Elo leaderboards by game type"
+    }
+  ],
+  "session_id": "e0231da20cb84856a67d444f5c0475e8",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide account registration, login, credential verification, and token validation so player identities are available for authenticated online matchmaking, statistics, history, and account-based data.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.publishAuthLogin, publishAuthRegister, publishAuthTokenValidate; components.schemas.AuthLoginRequestPayload, AuthRegisterRequestPayload, and AuthTokenValidateRequestPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "properties.features.user_login; allOf online_pvp/history/statistics require user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations.receiveClientFrame description and MatchmakingJoinPayload/HistoryUserListPayload/StatsUserPayload descriptions: connection must be authenticated",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "user_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial candidate graphs contain a frontend and gateway that send authentication events, but none provides account registration, credential verification, or token validation; authentication remains an unresolved backend behavior.",
+      "justification": "The inspected gateway contract explicitly publishes login, registration, and token-validation requests and requires authenticated connections for matchmaking, history, and statistics. No provider for these operations appears among the currently shortlisted expanded roots.",
+      "required_by": [
+        "account_and_persistent_game_data",
+        "online_casual_play",
+        "online_ranked_play",
+        "game_history",
+        "player_statistics"
+      ],
+      "title": "Authenticate registered players"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess. I want to play games both locally and online. I would like to play games locally with my friends on the same machine or against a computer opponent with various difficulty settings. I also want to compete with other online players with casual mode or rank mode (affect my personal elo record). I want to have a sign-up/login feature to store my game data. I would like to review the games I played to see data such as date, game type, winner and total moves. I should be able to keep track of my game statistics such as my elo, win rate, total win/loss/draw. Finally, I want to have a leaderboard for each game type based on elo among online players."
+}

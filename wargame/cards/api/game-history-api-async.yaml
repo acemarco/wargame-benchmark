@@ -1,0 +1,332 @@
+kind: API
+type: asyncapi
+
+uri: "api:asyncapi:wargaming-game-history-asyncapi-spec"
+
+metadata:
+  title: Wargaming Game History AsyncAPI spec
+  description: >-
+    Event contract for consuming match lifecycle and accepted-move facts and serving
+    paginated user-history and authorized match-detail queries.
+
+definition:
+  asyncapi: 3.0.0
+  info:
+    title: Game History Service — Event API
+    version: 1.0.0
+    description: |
+      Records match lifecycle facts and every accepted move. When configured,
+      `move_history` on a finished event is ingested only as a fallback for moves
+      not already stored from accepted events. Serves history queries
+      (`history.user.list.requested`, `history.match.detail.requested`) by publishing
+      `.produced` events. Pure pub/sub.
+
+  defaultContentType: application/json
+
+  servers:
+    rabbitmq:
+      host: rabbitmq:5672
+      protocol: amqp
+      description: Internal RabbitMQ broker (vhost /wargame).
+      bindings:
+        amqp:
+          vhost: /wargame
+          bindingVersion: 0.3.0
+
+  channels:
+    matchStarted:
+      address: game.{gameType}.match.started
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchStarted' } }
+
+    matchFinished:
+      address: game.{gameType}.match.finished
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchFinished' } }
+
+    matchAbandoned:
+      address: game.{gameType}.match.abandoned
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchAbandoned' } }
+
+    moveAccepted:
+      address: game.{gameType}.move.accepted
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MoveAccepted' } }
+
+    userListRequested:
+      address: history.user.list.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/UserListRequested' } }
+
+    matchDetailRequested:
+      address: history.match.detail.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchDetailRequested' } }
+
+    userListProduced:
+      address: history.user.list.produced
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/UserListProduced' } }
+
+    matchDetailProduced:
+      address: history.match.detail.produced
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchDetailProduced' } }
+
+  operations:
+    consumeMatchStarted:     { action: receive, channel: { $ref: '#/channels/matchStarted' } }
+    consumeMatchFinished:    { action: receive, channel: { $ref: '#/channels/matchFinished' } }
+    consumeMatchAbandoned:   { action: receive, channel: { $ref: '#/channels/matchAbandoned' } }
+    consumeMoveAccepted:     { action: receive, channel: { $ref: '#/channels/moveAccepted' } }
+    consumeUserListRequest:  { action: receive, channel: { $ref: '#/channels/userListRequested' } }
+    consumeMatchDetailReq:   { action: receive, channel: { $ref: '#/channels/matchDetailRequested' } }
+    publishUserList:         { action: send,    channel: { $ref: '#/channels/userListProduced' } }
+    publishMatchDetail:      { action: send,    channel: { $ref: '#/channels/matchDetailProduced' } }
+
+  components:
+    schemas:
+      Envelope:
+        type: object
+        required: [schema_version, event_id, event_type, occurred_at, payload]
+        properties:
+          schema_version: { const: "1.0.0" }
+          event_id:       { type: string, format: uuid }
+          event_type:     { type: string }
+          occurred_at:    { type: string, format: date-time }
+          request_id:     { type: string, format: uuid }
+          actor:
+            type: object
+            properties:
+              user_id:       { type: string }
+              connection_id: { type: string }
+          payload: { type: object }
+
+      GameType: { type: string, enum: [tictactoe, chess, gomoku] }
+      Mode:     { type: string, enum: [local_pvp, local_vs_agent, online_pvp, online_pvp_ranked] }
+      Outcome:  { type: string, enum: [player_1_wins, player_2_wins, draw] }
+
+      Participant:
+        type: object
+        required: [side, kind]
+        properties:
+          side:         { enum: [player_1, player_2] }
+          kind:         { enum: [human, agent] }
+          user_id:      { type: string, format: uuid }
+          display_name: { type: string }
+          difficulty:   { enum: [easy, medium, hard, expert] }
+
+      Move:
+        type: object
+        additionalProperties: true
+        description: Game-specific representation. For chess use {uci}; for others {row, col}.
+
+      MatchSummary:
+        type: object
+        required: [match_id, game_type, mode, ranked, finished_at, outcome, participants]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          mode:         { $ref: '#/components/schemas/Mode' }
+          ranked:       { type: boolean }
+          finished_at:  { type: string, format: date-time }
+          outcome:      { $ref: '#/components/schemas/Outcome' }
+          participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+          move_count:   { type: integer, minimum: 0 }
+
+      MatchDetail:
+        allOf:
+          - $ref: '#/components/schemas/MatchSummary'
+          - type: object
+            required: [started_at, moves, reason]
+            properties:
+              started_at:   { type: [string, "null"], format: date-time }
+              moves:        { type: array, items: { $ref: '#/components/schemas/Move' } }
+              reason:       { type: [string, "null"] }
+
+      UserListRequestPayload:
+        type: object
+        required: [user_id]
+        properties:
+          user_id:   { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          page:      { type: integer, minimum: 1, default: 1 }
+          page_size: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+      UserListProducedPayload:
+        type: object
+        required: [user_id, page, page_size, total, items]
+        properties:
+          user_id:   { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          page:      { type: integer, minimum: 1 }
+          page_size: { type: integer, minimum: 1, maximum: 100 }
+          total:     { type: integer, minimum: 0 }
+          items:     { type: array, items: { $ref: '#/components/schemas/MatchSummary' } }
+
+      MatchDetailRequestPayload:
+        type: object
+        required: [match_id, user_id]
+        properties:
+          match_id: { type: string, format: uuid }
+          user_id:  { type: string, format: uuid, description: "Authenticated owner requesting the match." }
+
+      MatchDetailProducedPayload:
+        description: Exactly one shape is emitted, selected by `found`.
+        oneOf:
+          - type: object
+            additionalProperties: false
+            required: [match_id, found, detail]
+            properties:
+              match_id: { type: string, format: uuid }
+              found:    { const: true }
+              detail:   { $ref: '#/components/schemas/MatchDetail' }
+          - type: object
+            additionalProperties: false
+            required: [match_id, found, error]
+            properties:
+              match_id: { type: string, format: uuid }
+              found:    { const: false }
+              error:    { const: not_found }
+
+      MatchStartedPayload:
+        type: object
+        required: [match_id, game_type, started_at]
+        properties:
+          match_id:   { type: string, format: uuid }
+          game_type:  { $ref: '#/components/schemas/GameType' }
+          started_at: { type: string, format: date-time }
+          to_move:    { type: string, enum: [player_1, player_2] }
+
+      MoveAcceptedPayload:
+        type: object
+        required: [match_id, game_type, move, move_number, by_side]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          move:         { $ref: '#/components/schemas/Move' }
+          move_number:  { type: integer, minimum: 1 }
+          by_side:      { type: string, enum: [player_1, player_2] }
+          next_to_move: { type: string, enum: [player_1, player_2, none] }
+          board_state:  { type: object, additionalProperties: true }
+
+      MatchFinishedPayload:
+        type: object
+        required: [match_id, game_type, mode, finished_at, result, participants, ranked]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          mode:         { $ref: '#/components/schemas/Mode' }
+          finished_at:  { type: string, format: date-time }
+          result:
+            type: object
+            required: [outcome]
+            properties:
+              outcome: { $ref: '#/components/schemas/Outcome' }
+              reason:  { type: string }
+          participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+          ranked:       { type: boolean }
+          move_history: { type: array, items: { $ref: '#/components/schemas/Move' } }
+
+      MatchAbandonedPayload:
+        type: object
+        required: [match_id, game_type, abandoned_at, reason]
+        properties:
+          match_id:    { type: string, format: uuid }
+          game_type:   { $ref: '#/components/schemas/GameType' }
+          abandoned_at: { type: string, format: date-time }
+          reason:      { type: string, enum: [disconnect, timeout, server_shutdown] }
+
+    messages:
+      MatchStarted:
+        name: MatchStarted
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: '^game\.(tictactoe|chess|gomoku)\.match\.started$' }
+                payload:    { $ref: '#/components/schemas/MatchStartedPayload' }
+      MatchFinished:
+        name: MatchFinished
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: '^game\.(tictactoe|chess|gomoku)\.match\.finished$' }
+                payload:    { $ref: '#/components/schemas/MatchFinishedPayload' }
+      MatchAbandoned:
+        name: MatchAbandoned
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: '^game\.(tictactoe|chess|gomoku)\.match\.abandoned$' }
+                payload:    { $ref: '#/components/schemas/MatchAbandonedPayload' }
+      MoveAccepted:
+        name: MoveAccepted
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: '^game\.(tictactoe|chess|gomoku)\.move\.accepted$' }
+                payload:    { $ref: '#/components/schemas/MoveAcceptedPayload' }
+      UserListRequested:
+        name: UserListRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "history.user.list.requested" }
+                payload:    { $ref: '#/components/schemas/UserListRequestPayload' }
+      UserListProduced:
+        name: UserListProduced
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "history.user.list.produced" }
+                payload:    { $ref: '#/components/schemas/UserListProducedPayload' }
+      MatchDetailRequested:
+        name: MatchDetailRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "history.match.detail.requested" }
+                payload:    { $ref: '#/components/schemas/MatchDetailRequestPayload' }
+      MatchDetailProduced:
+        name: MatchDetailProduced
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "history.match.detail.produced" }
+                payload:    { $ref: '#/components/schemas/MatchDetailProducedPayload' }

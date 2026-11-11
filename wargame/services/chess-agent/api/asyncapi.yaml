@@ -1,0 +1,107 @@
+asyncapi: 3.0.0
+info:
+  title: Chess Agent Service — Event API
+  version: 1.0.0
+  description: |
+    Chess move oracle. Uses Stockfish when available and falls back to a random legal
+    move if Stockfish startup or execution fails. Subscribes to
+    `agent.chess.move.requested` and publishes `agent.chess.move.decided`.
+
+defaultContentType: application/json
+
+servers:
+  rabbitmq:
+    host: rabbitmq:5672
+    protocol: amqp
+    bindings:
+      amqp:
+        virtualHost: /wargame
+
+channels:
+  moveRequested:
+    address: agent.chess.move.requested
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/MoveRequested' } }
+
+  moveDecided:
+    address: agent.chess.move.decided
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/MoveDecided' } }
+
+operations:
+  consumeMoveRequested: { action: receive, channel: { $ref: '#/channels/moveRequested' } }
+  publishMoveDecided:   { action: send,    channel: { $ref: '#/channels/moveDecided' } }
+
+components:
+  schemas:
+    Envelope:
+      type: object
+      required: [schema_version, event_id, event_type, occurred_at, payload]
+      properties:
+        schema_version: { const: "1.0.0" }
+        event_id:       { type: string, format: uuid }
+        event_type:     { type: string }
+        occurred_at:    { type: string, format: date-time }
+        request_id:     { type: string, format: uuid }
+        actor:
+          type: object
+          properties:
+            user_id:       { type: string }
+            connection_id: { type: string }
+        payload:        { type: object }
+
+    Difficulty: { type: string, enum: [easy, medium, hard, expert] }
+
+    MoveRequestedPayload:
+      type: object
+      required: [match_id, game_type, difficulty, board_state, position_fen, to_move, move_history]
+      properties:
+        match_id:     { type: string, format: uuid }
+        game_type:    { const: chess }
+        difficulty:   { $ref: '#/components/schemas/Difficulty' }
+        board_state:
+          type: object
+          required: [position_fen]
+          properties:
+            position_fen: { type: string, description: "Standard FEN." }
+        position_fen: { type: string, description: "Standard FEN." }
+        to_move:      { type: string, enum: [player_1, player_2] }
+        move_history: { type: array, items: { type: string, pattern: "^[a-h][1-8][a-h][1-8][qrbn]?$" } }
+
+    MoveDecidedPayload:
+      type: object
+      required: [match_id, game_type, move, think_time_ms]
+      properties:
+        match_id:   { type: string, format: uuid }
+        game_type:  { const: chess }
+        move:
+          type: object
+          required: [uci]
+          properties:
+            uci: { type: string, pattern: "^[a-h][1-8][a-h][1-8][qrbn]?$" }
+        think_time_ms: { type: integer, minimum: 0 }
+        evaluation_cp: { type: integer, description: "Stockfish evaluation in centipawns (optional)." }
+
+  messages:
+    MoveRequested:
+      name: MoveRequested
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { const: "agent.chess.move.requested" }
+              payload:    { $ref: '#/components/schemas/MoveRequestedPayload' }
+    MoveDecided:
+      name: MoveDecided
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { const: "agent.chess.move.decided" }
+              payload:    { $ref: '#/components/schemas/MoveDecidedPayload' }

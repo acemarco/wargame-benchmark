@@ -1,0 +1,142 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess_ai_opponent": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: analyzes a FEN position, side to move, and UCI move history; returns a legal UCI move with configurable difficulty",
+            "uri": "component:service:backend:wargaming-chess-agent-service"
+          },
+          {
+            "location": "operations consumeMoveRequested and publishMoveDecided; MoveRequestedPayload requires FEN, to_move, move_history and difficulty; MoveDecidedPayload returns UCI",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          },
+          {
+            "location": "difficulties: easy, medium, hard, expert; stockfish configuration and random legal-move fallback described in schema",
+            "uri": "resource:config:json-schema:wargaming-chess-agent-configuration"
+          }
+        ],
+        "extra_features": [
+          "Easy, medium, hard, and expert profiles; engine search tuning and random-legal-move fallback."
+        ],
+        "justification": "The Chess Agent explicitly implements automated Chess move selection: it consumes a FEN/side/history request and returns a legal UCI move, with adjustable difficulty. This is full provider coverage of the opponent behavior; it does not claim that a user-facing application is integrated or ready.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-chess-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-chess-agent-service"
+        ]
+      },
+      "chess_gameplay": {
+        "coverage": "partial",
+        "evidence": [
+          {
+            "location": "metadata.description: creates matches, applies and validates moves, enforces turns and rules, and detects wins/draws for Chess",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "operations consumeMatchCreateRequested, consumeMoveSubmitted, publishStateUpdated; MatchCreateRequestedPayload, MoveSubmittedPayload, StateUpdatedPayload, Chess Move and FEN-based agent request schemas",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The Game Engine documents Chess match creation, move validation/application, turn and rule enforcement, outcomes, and state updates. Its only documented gameplay interface is asynchronous messaging, and the selected graphs contain no player-facing client. Because the confirmed requirement entails a person making moves and seeing game state, the gameplay provider is available but the necessary user-facing access remains unprovided; coverage is partial.",
+        "missing_behavior": [
+          "A player-facing interface for starting the game, submitting human moves, and rendering the board and game state is not provided by any selected root.",
+          "The selected engine exposes business interaction through RabbitMQ events only; no human-facing interface provider survived the supporting-capability shortlist."
+        ],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Human-facing application gap: the selected Wargaming Game Engine (api:asyncapi:wargaming-game-engine-asyncapi-spec, operations consumeMatchCreateRequested/consumeMoveSubmitted and publishStateUpdated; api:openapi:wargaming-game-engine-openapi-spec exposes only /health and /ready) has no documented user interface. No selected client provides a browser/desktop board or exposes the broker gameplay to a human. A player-facing client and its wiring are needed; no adapter or gateway is generated, and compatibility/implementation feasibility is unverified.",
+      "Engine-to-agent integration is plausible by documented event contract but not tested: Wargaming Game Engine (api:asyncapi:wargaming-game-engine-asyncapi-spec, agentMoveRequested and agentMoveDecided channels) and Chess Agent (api:asyncapi:wargaming-chess-agent-asyncapi-spec, consumeMoveRequested/publishMoveDecided) use matching Chess routing keys agent.chess.move.requested and agent.chess.move.decided on wargame.events, /wargame. Their Chess request payloads both require match_id, game_type=chess, difficulty, position_fen, to_move, and move_history; the engine's decision payload fields align with the agent output (match_id, game_type, UCI move, think_time_ms). However, no runtime event flow or end-to-end integration has been verified; broker topology, service configuration and UI wiring still require deployment/integration validation."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-gomoku-agent-service — provides GoMoku moves rather than Chess moves; not selected.",
+      "component:service:backend:wargaming-tictactoe-agent-service — provides TicTacToe moves rather than Chess moves; not selected."
+    ],
+    "supporting_capabilities": {
+      "player_chess_interface": {
+        "applicability": "applicable",
+        "coverage": "none",
+        "evidence": [
+          {
+            "location": "paths /health and /ready only; description states business logic flows via RabbitMQ",
+            "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+          },
+          {
+            "location": "game operations use pub/sub channels; no player-facing interface operation",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [],
+        "justification": "This necessary supporting behavior was searched and reranked but no player-facing client was retained in the supporting shortlist or selected. The only selected gameplay provider documents broker events and health probes, not a user-facing application. The human interaction layer therefore remains absent.",
+        "missing_behavior": [
+          "Browser or other human-facing interface for match creation, move entry, and board/state display."
+        ],
+        "not_applicable_reason": null,
+        "providing_service_uris": [],
+        "selected_root_uris": []
+      }
+    }
+  },
+  "session_id": "b756abb801534e83b44a3d96dfe65bff",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Provide a user-facing interactive interface through which a person can start a Chess game against the agent, submit human moves, and view current board and game-state updates. This supports the confirmed chess gameplay requirement because the inspected game engine exposes its gameplay operations only through asynchronous message events and its HTTP API documents health checks only; an actual player-facing client is needed to make those operations accessible to the person.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations: consumeMatchCreateRequested, consumeMoveSubmitted, publishStateUpdated; all gameplay interaction via RabbitMQ pub/sub",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "paths: only /health and /ready; description says all business logic flows via RabbitMQ",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "player_chess_interface",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially shortlisted and inspected candidate roots at discovery time are the Chess, GoMoku and TicTacToe agents and the game engine. Their documented business APIs are asynchronous events and the HTTP APIs are health probes. No inspected root in that pool is a player-facing client; the search results for the original capability had not yielded a shortlisted frontend root.",
+      "justification": "The confirmed gameplay behavior requires a person to make moves and see game state. The selected game engine has no HTTP player-facing business API; its documented game interface consists of broker events. That interface needs a player-facing client to expose the gameplay to a human.",
+      "required_by": [
+        "chess_gameplay"
+      ],
+      "title": "Player-facing chess interaction interface"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "chess_ai_opponent": [],
+    "chess_gameplay": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "player_chess_interface",
+        "method": "supporting_search",
+        "required_by": [
+          "chess_gameplay"
+        ],
+        "selected_root_uris": [],
+        "status": "unresolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

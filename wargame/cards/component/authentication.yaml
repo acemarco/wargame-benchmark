@@ -1,0 +1,36 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-authentication-service"
+
+metadata:
+  title: Wargaming Authentication Service
+  description: >-
+    Identity and access service for user registration, login, password
+    verification, JWT access-token issuance, and token validation. Use this
+    component when an application needs asynchronous account authentication or
+    bearer-token verification. It consumes authentication requests from a
+    topic-routed message broker and publishes success, failure, validation, or
+    rejection results. User accounts are stored in a relational datastore.
+    HTTP is limited to liveness and readiness probes.
+
+dependency: 
+  - "resource:service:datastore:wargaming-authentication-database"
+  - "resource:service:messagebroker:wargaming-message-broker"
+  - "resource:secret:bindmount:wargaming-jwt-hs256-secret"
+
+config:
+  - "resource:config:json-schema:wargaming-authentication-configuration"
+
+api:
+  - "api:openapi:wargaming-authentication-openapi-spec"
+  - "api:asyncapi:wargaming-authentication-asyncapi-spec"
+
+deploy:
+  build: ./services/authentication
+  port:
+    - host-port: null
+      container-port: 8083
+      description: Internal HTTP port for liveness and readiness probes; authentication business traffic uses the message broker.
+  environment: null

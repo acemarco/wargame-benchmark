@@ -1,0 +1,59 @@
+kind: API
+type: openapi
+
+uri: "api:openapi:wargaming-game-history-openapi-spec"
+
+metadata:
+  title: Wargaming Game History OpenAPI spec
+  description: >-
+    HTTP contract for Game History liveness and message-broker and relational-database
+    readiness probes.
+
+definition:
+  openapi: 3.1.0
+  info:
+    title: Game History Service — HTTP Health API
+    version: 1.0.0
+    description: Only health and readiness. All business logic flows via RabbitMQ (see asyncapi.yaml).
+  servers:
+    - url: http://game-history:8084
+  security: []
+  paths:
+    /health:
+      get:
+        summary: Liveness
+        responses:
+          '200':
+            description: Alive
+            content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } }
+    /ready:
+      get:
+        summary: Readiness
+        responses:
+          '200':
+            description: Ready
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } }
+          '503':
+            description: Not ready
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } }
+  components:
+    schemas:
+      Health:
+        type: object
+        required: [status, service, timestamp]
+        properties:
+          status:    { enum: [ok] }
+          service:   { const: "game-history" }
+          timestamp: { type: string, format: date-time }
+      Readiness:
+        type: object
+        required: [status, service, timestamp, checks]
+        properties:
+          status:    { enum: [ready, not_ready] }
+          service:   { const: "game-history" }
+          timestamp: { type: string, format: date-time }
+          checks:
+            type: object
+            properties:
+              rabbitmq: { enum: [ok, down] }
+              database: { enum: [ok, down] }

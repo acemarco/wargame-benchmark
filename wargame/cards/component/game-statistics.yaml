@@ -1,0 +1,36 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-game-statistics-service"
+
+metadata:
+  title: Wargaming Game Statistics Service
+  description: >-
+    Player-performance, ranking, and competitive-statistics service. Use this
+    component to derive per-game wins, losses, draws, win rates, streaks,
+    current and peak Elo ratings, provisional status, rating changes, and
+    leaderboards from completed matches. It supports TicTacToe, Chess, and
+    GoMoku, consumes match facts, and answers asynchronous player-statistics and
+    leaderboard queries through a topic-routed message broker. Aggregates and
+    ratings are stored in a relational datastore. HTTP is limited to liveness
+    and readiness probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+  - "resource:service:datastore:wargaming-game-statistics-database"
+
+config:
+  - "resource:config:json-schema:wargaming-game-statistics-configuration"
+
+api:
+  - "api:openapi:wargaming-game-statistics-openapi-spec"
+  - "api:asyncapi:wargaming-game-statistics-asyncapi-spec"
+
+deploy:
+  build: ./services/game-statistics
+  port:
+    - host-port: null
+      container-port: 8085
+      description: Internal HTTP port for liveness and readiness probes; statistics business traffic uses the message broker.
+  environment: null

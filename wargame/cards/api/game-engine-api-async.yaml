@@ -1,0 +1,560 @@
+kind: API
+type: asyncapi
+
+uri: "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+
+metadata:
+  title: Wargaming Game Engine AsyncAPI spec
+  description: >-
+    Event contract for match creation, online matchmaking, lifecycle transitions, move
+    validation and outcomes, and computer-agent coordination for TicTacToe, Chess, and
+    GoMoku.
+
+definition:
+  asyncapi: 3.0.0
+  info:
+    title: Game Engine Service — Event API
+    version: 1.0.0
+    description: |
+      Owns live match state (Redis) and rule enforcement for TicTacToe, Chess, and GoMoku.
+      Also runs matchmaking for online PvP queues. All interaction is pure pub/sub via the
+      `wargame.events` topic exchange.
+
+  defaultContentType: application/json
+
+  servers:
+    rabbitmq:
+      host: rabbitmq:5672
+      protocol: amqp
+      description: Internal RabbitMQ broker (vhost /wargame).
+      bindings:
+        amqp:
+          virtualHost: /wargame
+
+  channels:
+    # ---------- SUBSCRIBE ----------
+    matchCreateRequested:
+      address: game.{gameType}.match.create.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchCreateRequested' } }
+
+    moveSubmitted:
+      address: game.{gameType}.move.submitted
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MoveSubmitted' } }
+
+    matchmakingJoinRequested:
+      address: matchmaking.{gameType}.queue.join.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchmakingJoinRequested' } }
+
+    matchmakingLeaveRequested:
+      address: matchmaking.{gameType}.queue.leave.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchmakingLeaveRequested' } }
+
+    agentMoveDecided:
+      address: agent.{gameType}.move.decided
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/AgentMoveDecided' } }
+
+    # ---------- PUBLISH ----------
+    matchCreated:
+      address: game.{gameType}.match.created
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchCreated' } }
+
+    matchStarted:
+      address: game.{gameType}.match.started
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchStarted' } }
+
+    moveAccepted:
+      address: game.{gameType}.move.accepted
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MoveAccepted' } }
+
+    moveRejected:
+      address: game.{gameType}.move.rejected
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MoveRejected' } }
+
+    stateUpdated:
+      address: game.{gameType}.state.updated
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/StateUpdated' } }
+
+    matchFinished:
+      address: game.{gameType}.match.finished
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchFinished' } }
+
+    matchmakingQueued:
+      address: matchmaking.{gameType}.queued
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchmakingQueued' } }
+
+    matchmakingMatched:
+      address: matchmaking.{gameType}.matched
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchmakingMatched' } }
+
+    agentMoveRequested:
+      address: agent.{gameType}.move.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/AgentMoveRequested' } }
+
+  operations:
+    consumeMatchCreateRequested: { action: receive, channel: { $ref: '#/channels/matchCreateRequested' } }
+    consumeMoveSubmitted:        { action: receive, channel: { $ref: '#/channels/moveSubmitted' } }
+    consumeMMJoin:               { action: receive, channel: { $ref: '#/channels/matchmakingJoinRequested' } }
+    consumeMMLeave:              { action: receive, channel: { $ref: '#/channels/matchmakingLeaveRequested' } }
+    consumeAgentMoveDecided:     { action: receive, channel: { $ref: '#/channels/agentMoveDecided' } }
+
+    publishMatchCreated:  { action: send, channel: { $ref: '#/channels/matchCreated' } }
+    publishMatchStarted:  { action: send, channel: { $ref: '#/channels/matchStarted' } }
+    publishMoveAccepted:  { action: send, channel: { $ref: '#/channels/moveAccepted' } }
+    publishMoveRejected:  { action: send, channel: { $ref: '#/channels/moveRejected' } }
+    publishStateUpdated:  { action: send, channel: { $ref: '#/channels/stateUpdated' } }
+    publishMatchFinished: { action: send, channel: { $ref: '#/channels/matchFinished' } }
+    publishMMQueued:      { action: send, channel: { $ref: '#/channels/matchmakingQueued' } }
+    publishMMMatched:     { action: send, channel: { $ref: '#/channels/matchmakingMatched' } }
+    publishAgentMoveReq:  { action: send, channel: { $ref: '#/channels/agentMoveRequested' } }
+
+  components:
+    schemas:
+      Envelope:
+        type: object
+        required: [schema_version, event_id, event_type, occurred_at, payload]
+        properties:
+          schema_version: { const: "1.0.0" }
+          event_id:       { type: string, format: uuid }
+          event_type:     { type: string }
+          occurred_at:    { type: string, format: date-time }
+          request_id:     { type: string, format: uuid }
+          actor:
+            type: object
+            properties:
+              user_id:       { type: string }
+              connection_id: { type: string }
+          payload: { type: object }
+
+      GameType:  { type: string, enum: [tictactoe, chess, gomoku] }
+      Difficulty: { type: string, enum: [easy, medium, hard, expert] }
+      Mode:      { type: string, enum: [local_pvp, local_vs_agent, online_pvp, online_pvp_ranked] }
+
+      Move:
+        oneOf:
+          - type: object
+            description: TicTacToe / GoMoku
+            required: [row, col]
+            properties:
+              row: { type: integer, minimum: 0 }
+              col: { type: integer, minimum: 0 }
+          - type: object
+            description: Chess (UCI)
+            required: [uci]
+            properties:
+              uci: { type: string, pattern: "^[a-h][1-8][a-h][1-8][qrbn]?$" }
+
+      Participant:
+        type: object
+        required: [side, kind]
+        properties:
+          side:        { type: string, enum: [player_1, player_2] }
+          kind:        { type: string, enum: [human, agent] }
+          user_id:     { type: string, format: uuid }
+          display_name: { type: string }
+          difficulty:  { $ref: '#/components/schemas/Difficulty' }
+
+      MatchCreateRequestedPayload:
+        type: object
+        required: [game_type, mode]
+        properties:
+          game_type:  { $ref: '#/components/schemas/GameType' }
+          mode:       { $ref: '#/components/schemas/Mode' }
+          difficulty: { $ref: '#/components/schemas/Difficulty' }
+          board_size: { type: integer, description: "gomoku only" }
+          requesters:
+            type: array
+            minItems: 1
+            maxItems: 2
+            items:
+              type: object
+              required: [kind]
+              properties:
+                kind:         { type: string, enum: [human, agent] }
+                user_id:      { type: string, format: uuid }
+                display_name: { type: string }
+
+      MoveSubmittedPayload:
+        type: object
+        required: [match_id, game_type, move, submitted_by]
+        properties:
+          match_id:   { type: string, format: uuid }
+          game_type:  { $ref: '#/components/schemas/GameType' }
+          move:       { $ref: '#/components/schemas/Move' }
+          submitted_by:
+            type: object
+            required: [kind]
+            properties:
+              kind:    { type: string, enum: [human, agent] }
+              user_id: { type: string, format: uuid }
+              side:    { type: string, enum: [player_1, player_2] }
+
+      MatchmakingJoinPayload:
+        type: object
+        required: [user_id, game_type, ranked]
+        properties:
+          user_id:   { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          ranked:    { type: boolean }
+          current_elo: { type: integer }
+          display_name: { type: string }
+
+      MatchmakingLeavePayload:
+        type: object
+        required: [user_id, game_type]
+        properties:
+          user_id:   { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+
+      AgentMoveDecidedPayload:
+        type: object
+        required: [match_id, game_type, move, think_time_ms]
+        properties:
+          match_id:  { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          move:      { $ref: '#/components/schemas/Move' }
+          think_time_ms: { type: integer, minimum: 0 }
+          evaluation_cp: { type: integer, description: "Chess engine evaluation in centipawns when available." }
+
+      MatchCreatedPayload:
+        type: object
+        required: [match_id, game_type, mode, participants, board_size, created_at]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          mode:         { $ref: '#/components/schemas/Mode' }
+          participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+          board_size:   { type: integer }
+          created_at:   { type: string, format: date-time }
+
+      MatchStartedPayload:
+        type: object
+        required: [match_id, game_type, started_at, to_move]
+        properties:
+          match_id:   { type: string, format: uuid }
+          game_type:  { $ref: '#/components/schemas/GameType' }
+          started_at: { type: string, format: date-time }
+          to_move:    { type: string, enum: [player_1, player_2] }
+
+      MoveAcceptedPayload:
+        type: object
+        required: [match_id, game_type, move, move_number, by_side, next_to_move]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          move:         { $ref: '#/components/schemas/Move' }
+          move_number:  { type: integer, minimum: 1 }
+          by_side:      { type: string, enum: [player_1, player_2] }
+          next_to_move: { type: string, enum: [player_1, player_2, none] }
+          board_state:
+            type: object
+            description: Compact board representation; see per-game encoding.
+            additionalProperties: true
+
+      MoveRejectedPayload:
+        type: object
+        required: [match_id, game_type, reason]
+        properties:
+          match_id:  { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          reason:    { type: string, enum: [illegal_move, not_your_turn, match_not_found, match_finished, out_of_bounds, malformed_move] }
+          message:   { type: string }
+
+      StateUpdatedPayload:
+        type: object
+        required: [match_id, game_type, board_state, to_move, move_count]
+        properties:
+          match_id:   { type: string, format: uuid }
+          game_type:  { $ref: '#/components/schemas/GameType' }
+          board_state: { type: object, additionalProperties: true }
+          to_move:    { type: string, enum: [player_1, player_2, none] }
+          move_count: { type: integer, minimum: 0 }
+
+      MatchFinishedPayload:
+        type: object
+        required: [match_id, game_type, mode, finished_at, result, participants, ranked]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          mode:         { $ref: '#/components/schemas/Mode' }
+          finished_at:  { type: string, format: date-time }
+          result:
+            type: object
+            required: [outcome]
+            properties:
+              outcome: { type: string, enum: [player_1_wins, player_2_wins, draw] }
+              reason:  { type: string, enum: [checkmate, five_in_a_row, three_in_a_row, stalemate, insufficient_material, agreement] }
+          participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+          ranked:       { type: boolean, description: "True iff Elo should be updated." }
+          move_history:
+            type: array
+            items: { $ref: '#/components/schemas/Move' }
+
+      MatchmakingQueuedPayload:
+        type: object
+        required: [user_id, game_type, position, estimated_wait_seconds]
+        properties:
+          user_id:   { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          position:  { type: integer, minimum: 1 }
+          estimated_wait_seconds: { type: integer, minimum: 0 }
+
+      MatchmakingMatchedPayload:
+        type: object
+        required: [game_type, match_id, participants, ranked]
+        properties:
+          game_type:    { $ref: '#/components/schemas/GameType' }
+          match_id:     { type: string, format: uuid }
+          participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+          ranked:       { type: boolean }
+
+      AgentMoveRequestedPayload:
+        oneOf:
+          - $ref: '#/components/schemas/ChessAgentMoveRequestedPayload'
+          - $ref: '#/components/schemas/TicTacToeAgentMoveRequestedPayload'
+          - $ref: '#/components/schemas/GomokuAgentMoveRequestedPayload'
+
+      ChessAgentMoveRequestedPayload:
+        type: object
+        required: [match_id, game_type, difficulty, board_state, position_fen, to_move, move_history]
+        properties:
+          match_id:     { type: string, format: uuid }
+          game_type:    { const: chess }
+          difficulty:   { $ref: '#/components/schemas/Difficulty' }
+          board_state:
+            type: object
+            required: [position_fen]
+            properties:
+              position_fen: { type: string, description: "Standard FEN." }
+            additionalProperties: true
+          position_fen: { type: string, description: "Standard FEN." }
+          to_move:      { type: string, enum: [player_1, player_2] }
+          move_history: { type: array, items: { type: string, pattern: "^[a-h][1-8][a-h][1-8][qrbn]?$" } }
+
+      TicTacToeAgentMoveRequestedPayload:
+        type: object
+        required: [match_id, game_type, difficulty, board_state, board, to_move, move_history]
+        properties:
+          match_id:    { type: string, format: uuid }
+          game_type:   { const: tictactoe }
+          difficulty:  { $ref: '#/components/schemas/Difficulty' }
+          board_state:
+            type: object
+            required: [board]
+            properties:
+              board: { $ref: '#/components/schemas/TicTacToeBoard' }
+            additionalProperties: true
+          board:       { $ref: '#/components/schemas/TicTacToeBoard' }
+          to_move:     { type: string, enum: [player_1, player_2] }
+          move_history:
+            type: array
+            items: { $ref: '#/components/schemas/GridMove' }
+
+      GomokuAgentMoveRequestedPayload:
+        type: object
+        required: [match_id, game_type, difficulty, board_state, board, board_size, last_move, to_move, move_history]
+        properties:
+          match_id:    { type: string, format: uuid }
+          game_type:   { const: gomoku }
+          difficulty:  { $ref: '#/components/schemas/Difficulty' }
+          board_state:
+            type: object
+            required: [board_size, board, last_move]
+            properties:
+              board_size: { type: integer, enum: [15, 19] }
+              board: { $ref: '#/components/schemas/GomokuBoard' }
+              last_move:
+                oneOf:
+                  - $ref: '#/components/schemas/GridMove'
+                  - type: "null"
+            additionalProperties: true
+          board:       { $ref: '#/components/schemas/GomokuBoard' }
+          board_size:  { type: integer, enum: [15, 19] }
+          last_move:
+            oneOf:
+              - $ref: '#/components/schemas/GridMove'
+              - type: "null"
+          to_move: { type: string, enum: [player_1, player_2] }
+          move_history:
+            type: array
+            items: { $ref: '#/components/schemas/GridMove' }
+
+      TicTacToeBoard:
+        type: array
+        minItems: 3
+        maxItems: 3
+        items:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: ["x", "o", ""] }
+
+      GomokuBoard:
+        type: array
+        description: "Square row-major grid; both dimensions equal board_size."
+        items:
+          type: array
+          items: { type: string, enum: ["black", "white", ""] }
+
+      GridMove:
+        type: object
+        required: [row, col]
+        properties:
+          row: { type: integer, minimum: 0 }
+          col: { type: integer, minimum: 0 }
+
+    messages:
+      MatchCreateRequested:
+        name: MatchCreateRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchCreateRequestedPayload' } }
+      MoveSubmitted:
+        name: MoveSubmitted
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MoveSubmittedPayload' } }
+      MatchmakingJoinRequested:
+        name: MatchmakingJoinRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchmakingJoinPayload' } }
+      MatchmakingLeaveRequested:
+        name: MatchmakingLeaveRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchmakingLeavePayload' } }
+      AgentMoveDecided:
+        name: AgentMoveDecided
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/AgentMoveDecidedPayload' } }
+
+      MatchCreated:
+        name: MatchCreated
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchCreatedPayload' } }
+      MatchStarted:
+        name: MatchStarted
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchStartedPayload' } }
+      MoveAccepted:
+        name: MoveAccepted
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MoveAcceptedPayload' } }
+      MoveRejected:
+        name: MoveRejected
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MoveRejectedPayload' } }
+      StateUpdated:
+        name: StateUpdated
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/StateUpdatedPayload' } }
+      MatchFinished:
+        name: MatchFinished
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchFinishedPayload' } }
+      MatchmakingQueued:
+        name: MatchmakingQueued
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchmakingQueuedPayload' } }
+      MatchmakingMatched:
+        name: MatchmakingMatched
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/MatchmakingMatchedPayload' } }
+      AgentMoveRequested:
+        name: AgentMoveRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties: { payload: { $ref: '#/components/schemas/AgentMoveRequestedPayload' } }

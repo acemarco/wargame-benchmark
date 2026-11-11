@@ -1,0 +1,98 @@
+kind: Resource
+type: Config
+
+uri: "resource:config:json-schema:wargaming-authentication-configuration"
+
+metadata:
+  title: Wargaming Authentication Configuration
+  description: >-
+    Authentication Service runtime settings for its health server, message broker
+    connection and queue, relational database, JWT issuance, password policy, rate
+    limiting, and logging.
+
+host-path: ./services/authentication/config
+container-path: /app/config
+
+schema: {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/authentication/config.schema.json",
+  "title": "Authentication Service Configuration",
+  "description": "Owns users and JWT issuance. HS256 for this project (see ADR-020).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["service", "rabbitmq", "database", "jwt", "password_policy", "rate_limiting", "log_level"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional JSON Schema URI for editor tooling; not used for authentication behavior." },
+    "service": {
+      "type": "object",
+      "description": "HTTP health and readiness listener configuration.",
+      "additionalProperties": false,
+      "required": ["health_port"],
+      "properties": {
+        "health_port": { "type": "integer", "minimum": 1, "maximum": 65535, "default": 8083, "description": "Port on which the service container starts its HTTP health and readiness listener." }
+      }
+    },
+    "rabbitmq": {
+      "type": "object",
+      "description": "Broker connection, inbound authentication queue, and event publishing settings.",
+      "additionalProperties": false,
+      "required": ["url", "exchange", "queue_name"],
+      "properties": {
+        "url":                  { "type": "string", "pattern": "^amqps?://[^\\s]+$", "description": "AMQP connection URL for authentication requests and result events." },
+        "exchange":             { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events", "description": "Durable topic exchange used to receive requests and publish results." },
+        "dead_letter_exchange": { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events.dlx", "description": "Exchange to which this service's ingress queue dead-letters messages." },
+        "queue_name":           { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "authentication.ingress", "description": "Name of this service's durable ingress queue." },
+        "prefetch_count":       { "type": "integer", "minimum": 1, "maximum": 1000, "default": 20, "description": "Maximum unacknowledged deliveries allowed on this service's AMQP channel." },
+        "connection_heartbeat_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 30, "description": "AMQP connection heartbeat interval in seconds." }
+      }
+    },
+    "database": {
+      "type": "object",
+      "description": "PostgreSQL connection and async connection-pool sizes.",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url":        { "type": "string", "pattern": "^postgresql(\\+[a-z]+)?://[^\\s]+$", "description": "PostgreSQL DSN for users, refresh tokens, and the event outbox." },
+        "pool_min":   { "type": "integer", "minimum": 1, "default": 2, "description": "Minimum number of PostgreSQL connections kept in the async pool." },
+        "pool_max":   { "type": "integer", "minimum": 1, "default": 10, "description": "Maximum number of PostgreSQL connections allowed in the async pool; must be at least pool_min." }
+      }
+    },
+    "jwt": {
+      "type": "object",
+      "description": "JWT signing and access/refresh token expiry settings.",
+      "additionalProperties": false,
+      "required": ["algorithm", "secret_file", "access_token_ttl_seconds", "refresh_token_ttl_seconds", "issuer"],
+      "properties": {
+        "algorithm":                 { "const": "HS256", "default": "HS256", "description": "HS256 per ADR-020." },
+        "secret_file":               { "type": "string", "description": "Path to the HS256 shared secret, read at startup." },
+        "issuer":                    { "type": "string", "default": "wargame-auth", "description": "Issuer claim placed in access tokens and required when validating them." },
+        "access_token_ttl_seconds":  { "type": "integer", "minimum": 60,  "maximum": 86400,   "default": 3600, "description": "Lifetime of issued JWT access tokens in seconds." },
+        "refresh_token_ttl_seconds": { "type": "integer", "minimum": 300, "maximum": 2592000, "default": 604800, "description": "Lifetime of stored refresh tokens in seconds." }
+      }
+    },
+    "password_policy": {
+      "type": "object",
+      "description": "Password rules applied at registration and bcrypt_sha256 hashing cost.",
+      "additionalProperties": false,
+      "required": ["min_length", "bcrypt_cost"],
+      "properties": {
+        "min_length":        { "type": "integer", "minimum": 8, "maximum": 128, "default": 8, "description": "Minimum accepted password length at registration; maximum is always 128 characters." },
+        "require_uppercase": { "type": "boolean", "default": false, "description": "Require at least one uppercase character in registration passwords when true." },
+        "require_digit":     { "type": "boolean", "default": true, "description": "Require at least one digit in registration passwords when true." },
+        "require_symbol":    { "type": "boolean", "default": false, "description": "Require at least one non-alphanumeric character in registration passwords when true." },
+        "bcrypt_cost":       { "type": "integer", "minimum": 10, "maximum": 14, "default": 12, "description": "bcrypt_sha256 rounds used when hashing registration passwords." }
+      }
+    },
+    "rate_limiting": {
+      "type": "object",
+      "description": "Per-username request limits tracked in process memory.",
+      "additionalProperties": false,
+      "required": ["login_attempts_per_minute", "register_attempts_per_hour"],
+      "properties": {
+        "login_attempts_per_minute":  { "type": "integer", "minimum": 1, "maximum": 1000, "default": 10, "description": "Maximum login requests per username in a rolling 60-second window, including successful attempts." },
+        "register_attempts_per_hour": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 20, "description": "Maximum registration requests per username in a rolling 3600-second window, including successful attempts." }
+      }
+    },
+    "log_level": { "enum": ["debug", "info", "warn", "error"], "default": "info", "description": "Minimum severity emitted by the Authentication service logger." }
+  }
+}

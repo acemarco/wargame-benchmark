@@ -1,0 +1,10 @@
+authentication-database
+message-broker
+authentication
+websocket-service
+frontend
+game-engine-redis
+game-engine
+gomoku-agent
+chess-agent
+tictactoe-agent

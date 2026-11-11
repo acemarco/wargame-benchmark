@@ -1,0 +1,27 @@
+{
+  "$schema": "./config.schema.json",
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "chess-agent.ingress",
+    "prefetch_count": 4,
+    "connection_heartbeat_seconds": 30
+  },
+  "agent": {
+    "max_concurrent_requests": 4,
+    "request_timeout_seconds": 30
+  },
+  "stockfish": {
+    "binary_path": "/usr/games/stockfish",
+    "threads": 1,
+    "hash_mb": 32
+  },
+  "difficulties": {
+    "easy":   { "enabled": true, "skill_level": 1,  "movetime_ms": 200 },
+    "medium": { "enabled": true, "skill_level": 5,  "movetime_ms": 500 },
+    "hard":   { "enabled": true, "skill_level": 12, "movetime_ms": 1500 },
+    "expert": { "enabled": true, "skill_level": 20, "movetime_ms": 3000 }
+  },
+  "log_level": "info"
+}

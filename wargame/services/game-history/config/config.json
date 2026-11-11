@@ -1,0 +1,33 @@
+{
+  "$schema": "./config.schema.json",
+  "service": { "health_port": 8084 },
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "game-history.ingress",
+    "prefetch_count": 50,
+    "connection_heartbeat_seconds": 30,
+    "subscriptions": [
+      "game.*.match.started",
+      "game.*.match.finished",
+      "game.*.match.abandoned",
+      "game.*.move.accepted",
+      "history.user.list.requested",
+      "history.match.detail.requested"
+    ]
+  },
+  "database": {
+    "url": "postgresql://history:history@history-db:5432/history",
+    "pool_min": 2,
+    "pool_max": 10
+  },
+  "retention": {
+    "store_full_move_history": true
+  },
+  "pagination": {
+    "default_page_size": 20,
+    "max_page_size": 100
+  },
+  "log_level": "info"
+}

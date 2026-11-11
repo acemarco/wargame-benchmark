@@ -1,0 +1,133 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play complete games of TicTacToe, Chess, and Gomoku, including the rules and interactions needed to make moves and determine game outcomes.",
+      "id": "board_game_play",
+      "title": "Play TicTacToe, Chess, and Gomoku"
+    },
+    {
+      "description": "Play a two-player game with a friend on the same machine.",
+      "id": "local_two_player",
+      "title": "Play locally with a friend"
+    },
+    {
+      "description": "Play against an AI opponent, with more than one difficulty mode.",
+      "id": "ai_opponents",
+      "title": "Play against AI at different difficulty modes"
+    },
+    {
+      "description": "Play games online against other human players.",
+      "id": "online_player_games",
+      "title": "Play online against other players"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play complete games of TicTacToe, Chess, and Gomoku, including the rules and interactions needed to make moves and determine game outcomes.",
+          "id": "board_game_play",
+          "title": "Play TicTacToe, Chess, and Gomoku"
+        },
+        {
+          "description": "Play a two-player game with a friend on the same machine.",
+          "id": "local_two_player",
+          "title": "Play locally with a friend"
+        },
+        {
+          "description": "Play against an AI opponent, with more than one difficulty mode.",
+          "id": "ai_opponents",
+          "title": "Play against AI at different difficulty modes"
+        },
+        {
+          "description": "Play games online against other human players.",
+          "id": "online_player_games",
+          "title": "Play online against other players"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play complete games of TicTacToe, Chess, and Gomoku, including the rules and interactions needed to make moves and determine game outcomes.",
+          "id": "board_game_play",
+          "title": "Play TicTacToe, Chess, and Gomoku"
+        },
+        {
+          "description": "Play a two-player game with a friend on the same machine.",
+          "id": "local_two_player",
+          "title": "Play locally with a friend"
+        },
+        {
+          "description": "Play against an AI opponent, with more than one difficulty mode.",
+          "id": "ai_opponents",
+          "title": "Play against AI at different difficulty modes"
+        },
+        {
+          "description": "Play games online against other human players.",
+          "id": "online_player_games",
+          "title": "Play online against other players"
+        }
+      ],
+      "rationale": "These separate the requested game behavior from local, AI, and online play modes so catalogue coverage and integration readiness can be assessed independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play complete games of TicTacToe, Chess, and Gomoku, including the rules and interactions needed to make moves and determine game outcomes.",
+      "id": "board_game_play",
+      "title": "Play TicTacToe, Chess, and Gomoku"
+    },
+    {
+      "description": "Play a two-player game with a friend on the same machine.",
+      "id": "local_two_player",
+      "title": "Play locally with a friend"
+    },
+    {
+      "description": "Play against an AI opponent, with more than one difficulty mode.",
+      "id": "ai_opponents",
+      "title": "Play against AI at different difficulty modes"
+    },
+    {
+      "description": "Play games online against other human players.",
+      "id": "online_player_games",
+      "title": "Play online against other players"
+    }
+  ],
+  "session_id": "30214fb9d04b4b8e8dad982ce65f1051",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register or log in players and establish authenticated player identities so the gateway can authorize online matchmaking requests.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "allOf[0]: online_pvp requires features.user_login=true",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations.receiveClientFrame; matchmaking requests require a connection authenticated by prior successful login or token validation",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "components.schemas.MatchmakingJoinPayload: requires authenticated connection and injected user_id",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "online_player_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initial shortlisted and expanded candidate graphs include the frontend, gateway, engine, and game agents, but no service implementing account registration/login or token validation; the gateway documents those operations but does not itself supply account authentication.",
+      "justification": "The inspected gateway contract requires an authenticated connection for matchmaking; online_pvp is configuration-inconsistent unless user_login is enabled, and the gateway publishes login/register/token-validation requests.",
+      "required_by": [
+        "online_player_games"
+      ],
+      "title": "Authenticate accounts for online play"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally with my friend on the same machine or against an AI opponent with different difficulty modes. I also want to play online games against other online players"
+}

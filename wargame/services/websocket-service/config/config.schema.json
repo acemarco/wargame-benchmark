@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/websocket-service/config.schema.json",
+  "title": "WebSocket Service Configuration",
+  "description": "Configuration for the single client-facing WebSocket entry point. The 'features' block is the authoritative feature catalog pulled by the frontend on connect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["server", "rabbitmq", "features", "games_enabled", "pending_request_timeout_ms", "log_level"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Editor hint pointing to this service-owned schema." },
+    "server": {
+      "type": "object",
+      "description": "WebSocket and HTTP health listeners plus the connection cap.",
+      "additionalProperties": false,
+      "required": ["host", "port", "path", "health_port"],
+      "properties": {
+        "host": {
+          "type": "string",
+          "description": "Bind address for the WebSocket server.",
+          "default": "0.0.0.0"
+        },
+        "port": {
+          "type": "integer",
+          "description": "TCP port for the WebSocket server.",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 8080
+        },
+        "path": {
+          "type": "string",
+          "description": "URL path for the WebSocket endpoint.",
+          "pattern": "^/[A-Za-z0-9/_-]*$",
+          "default": "/ws"
+        },
+        "health_port": {
+          "type": "integer",
+          "description": "TCP port for the HTTP health endpoint.",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "max_connections": {
+          "type": "integer",
+          "description": "Maximum concurrent WebSocket connections.",
+          "minimum": 1,
+          "default": 1000
+        }
+      }
+    },
+    "rabbitmq": {
+      "type": "object",
+      "description": "Broker connection, ingress queue, and event publishing settings.",
+      "additionalProperties": false,
+      "required": ["url", "exchange"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "AMQP connection URL.",
+          "pattern": "^amqps?://[^\\s]+$"
+        },
+        "exchange": {
+          "type": "string",
+          "description": "Topic exchange name for all business events.",
+          "pattern": "^[a-z0-9.\\-]+$",
+          "default": "wargame.events"
+        },
+        "dead_letter_exchange": {
+          "type": "string",
+          "description": "Dead-letter exchange name.",
+          "pattern": "^[a-z0-9.\\-]+$",
+          "default": "wargame.events.dlx"
+        },
+        "queue_name": {
+          "type": "string",
+          "description": "This service's ingress queue name.",
+          "pattern": "^[a-z0-9.\\-]+$",
+          "default": "websocket-service.ingress"
+        },
+        "prefetch_count": {
+          "type": "integer",
+          "description": "Consumer prefetch count (QoS).",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 50
+        },
+        "connection_heartbeat_seconds": {
+          "type": "integer",
+          "description": "AMQP heartbeat interval.",
+          "minimum": 5,
+          "maximum": 600,
+          "default": 30
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "description": "Authoritative feature catalog. The frontend pulls this on connect and adapts the UI.",
+      "additionalProperties": false,
+      "required": [
+        "local_pvp",
+        "local_vs_agent",
+        "user_login",
+        "online_pvp",
+        "online_pvp_ranked",
+        "history",
+        "statistics",
+        "leaderboard"
+      ],
+      "properties": {
+        "local_pvp":          { "type": "boolean", "description": "When true, permits local two-human match creation on the same screen." },
+        "local_vs_agent":     { "type": "boolean", "description": "When true, permits local matches against an agent at an enabled difficulty." },
+        "user_login":         { "type": "boolean", "description": "User registration and login." },
+        "online_pvp":         { "type": "boolean", "description": "Gateway gate for all matchmaking join/leave commands, whether casual or ranked." },
+        "online_pvp_ranked":  { "type": "boolean", "description": "Advertises ranked online player-vs-player to the frontend. The gateway does not independently reject matchmaking requests whose ranked flag conflicts with this value." },
+        "history":            { "type": "boolean", "description": "View past games." },
+        "statistics":         { "type": "boolean", "description": "View aggregate stats and Elo." },
+        "leaderboard":        { "type": "boolean", "description": "View per-game Elo leaderboards." }
+      }
+    },
+    "games_enabled": {
+      "type": "array",
+      "description": "Game types accepted for match creation, move submission, matchmaking, and leaderboard requests.",
+      "items": { "enum": ["tictactoe", "chess", "gomoku"] },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "agent_difficulties_enabled": {
+      "type": "array",
+      "description": "Difficulty values accepted for local_vs_agent match creation and advertised in the feature catalog.",
+      "items": { "enum": ["easy", "medium", "hard", "expert"] },
+      "uniqueItems": true,
+      "default": []
+    },
+    "pending_request_timeout_ms": {
+      "type": "integer",
+      "description": "How long WebSocket Service waits for a result event before emitting a timeout to the client.",
+      "minimum": 500,
+      "maximum": 60000,
+      "default": 10000
+    },
+    "pending_request_sweeper_interval_ms": {
+      "type": "integer",
+      "description": "Interval of the background sweeper that expires stale pending requests.",
+      "minimum": 100,
+      "maximum": 10000,
+      "default": 1000
+    },
+    "log_level": {
+      "enum": ["debug", "info", "warn", "error"],
+      "description": "Minimum log level.",
+      "default": "info"
+    }
+  },
+
+  "allOf": [
+    {
+      "description": "online_pvp requires user_login.",
+      "if":   { "properties": { "features": { "properties": { "online_pvp": { "const": true } }, "required": ["online_pvp"] } } },
+      "then": { "properties": { "features": { "properties": { "user_login": { "const": true } }, "required": ["user_login"] } } }
+    },
+    {
+      "description": "The advertised ranked UI option requires the general matchmaking gate and statistics feature to be configured.",
+      "if":   { "properties": { "features": { "properties": { "online_pvp_ranked": { "const": true } }, "required": ["online_pvp_ranked"] } } },
+      "then": { "properties": { "features": {
+        "properties": {
+          "online_pvp": { "const": true },
+          "statistics": { "const": true }
+        },
+        "required": ["online_pvp", "statistics"]
+      } } }
+    },
+    {
+      "description": "history requires user_login.",
+      "if":   { "properties": { "features": { "properties": { "history": { "const": true } }, "required": ["history"] } } },
+      "then": { "properties": { "features": { "properties": { "user_login": { "const": true } }, "required": ["user_login"] } } }
+    },
+    {
+      "description": "statistics requires user_login because statistics requests require an authenticated connection.",
+      "if":   { "properties": { "features": { "properties": { "statistics": { "const": true } }, "required": ["statistics"] } } },
+      "then": { "properties": { "features": { "properties": { "user_login": { "const": true } }, "required": ["user_login"] } } }
+    },
+    {
+      "description": "leaderboard requires statistics.",
+      "if":   { "properties": { "features": { "properties": { "leaderboard": { "const": true } }, "required": ["leaderboard"] } } },
+      "then": { "properties": { "features": { "properties": { "statistics": { "const": true } }, "required": ["statistics"] } } }
+    },
+    {
+      "description": "local_vs_agent requires at least one agent difficulty enabled.",
+      "if":   { "properties": { "features": { "properties": { "local_vs_agent": { "const": true } }, "required": ["local_vs_agent"] } } },
+      "then": { "properties": { "agent_difficulties_enabled": { "minItems": 1 } }, "required": ["agent_difficulties_enabled"] }
+    }
+  ]
+}

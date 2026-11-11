@@ -1,0 +1,1 @@
+Give me an application to play TicTacToe, Chess and GoMoku locally with my friend on the same machine or against an AI opponent with different difficulty modes. I also want to play online games against other online players

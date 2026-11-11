@@ -1,0 +1,36 @@
+{
+  "$schema": "./config.schema.json",
+  "service": { "health_port": 8083 },
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "authentication.ingress",
+    "prefetch_count": 20,
+    "connection_heartbeat_seconds": 30
+  },
+  "database": {
+    "url": "postgresql://auth:auth@auth-db:5432/auth",
+    "pool_min": 2,
+    "pool_max": 10
+  },
+  "jwt": {
+    "algorithm": "HS256",
+    "secret_file": "/run/secrets/jwt_hs256_secret",
+    "issuer": "wargame-auth",
+    "access_token_ttl_seconds": 3600,
+    "refresh_token_ttl_seconds": 604800
+  },
+  "password_policy": {
+    "min_length": 8,
+    "require_uppercase": false,
+    "require_digit": true,
+    "require_symbol": false,
+    "bcrypt_cost": 12
+  },
+  "rate_limiting": {
+    "login_attempts_per_minute": 10,
+    "register_attempts_per_hour": 20
+  },
+  "log_level": "info"
+}

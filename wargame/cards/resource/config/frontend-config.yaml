@@ -1,0 +1,54 @@
+kind: Resource
+type: Config
+
+uri: "resource:config:json-schema:wargaming-frontend-configuration"
+
+metadata:
+  title: Wargaming Frontend Configuration
+  description: >-
+    Browser frontend runtime settings for its WebSocket gateway URL, application title,
+    server-provided feature catalog, and reconnect backoff and attempt policy.
+
+host-path: ./services/frontend/config/config.json
+container-path: /usr/share/nginx/html/config/config.json
+
+schema: {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/frontend/config.schema.json",
+  "title": "Frontend Service Configuration",
+  "description": "Minimal config: enough for the Vue SPA to reach the WebSocket Service and render.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["websocket_url", "app_title", "feature_flags_source", "reconnect"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Editor hint pointing to this service-owned schema." },
+    "websocket_url": {
+      "type": "string",
+      "pattern": "^wss?://[^\\s]+$",
+      "description": "URL of the connected WebSocket Service (e.g. ws://localhost:8080/ws). Constructed with this pattern ws://<host of websocket>:<port>/ws",
+      "default": "ws://localhost:8080/ws"
+    },
+    "app_title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "default": "Wargaming"
+    },
+    "feature_flags_source": {
+      "const": "websocket",
+      "description": "The feature catalog is received from the WebSocket gateway on connection."
+    },
+    "reconnect": {
+      "type": "object",
+      "description": "Browser WebSocket reconnection policy after an unexpected disconnect.",
+      "additionalProperties": false,
+      "required": ["enabled", "initial_backoff_ms", "max_backoff_ms", "max_attempts"],
+      "properties": {
+        "enabled":                  { "type": "boolean", "default": true, "description": "When false, do not reconnect after an unexpected WebSocket disconnect." },
+        "initial_backoff_ms":       { "type": "integer", "minimum": 100, "maximum": 60000, "default": 500, "description": "Delay in milliseconds before the first reconnect attempt; subsequent delays double up to max_backoff_ms." },
+        "max_backoff_ms":           { "type": "integer", "minimum": 1000, "maximum": 600000, "default": 15000, "description": "Upper bound in milliseconds on the exponential delay between reconnect attempts." },
+        "max_attempts":             { "type": "integer", "minimum": 0, "maximum": 1000, "default": 20, "description": "Maximum reconnect attempts after a disconnect; 0 retries without a limit." }
+      }
+    }
+  }
+}

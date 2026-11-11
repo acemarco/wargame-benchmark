@@ -1,0 +1,63 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Start and play a chess game by making moves while the game tracks the board and enforces chess rules.",
+      "id": "chess_gameplay",
+      "title": "Play a chess game"
+    },
+    {
+      "description": "Have a computer-controlled opponent choose and make chess moves in response to the player's moves.",
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Start and play a chess game by making moves while the game tracks the board and enforces chess rules.",
+          "id": "chess_gameplay",
+          "title": "Play a chess game"
+        },
+        {
+          "description": "Have a computer-controlled opponent choose and make chess moves in response to the player's moves.",
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Start and play a chess game by making moves while the game tracks the board and enforces chess rules.",
+          "id": "chess_gameplay",
+          "title": "Play a chess game"
+        },
+        {
+          "description": "Have a computer-controlled opponent choose and make chess moves in response to the player's moves.",
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent"
+        }
+      ],
+      "rationale": "These separate the requested game behavior from the AI move-selection behavior; together they describe playing chess against a computer opponent."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Start and play a chess game by making moves while the game tracks the board and enforces chess rules.",
+      "id": "chess_gameplay",
+      "title": "Play a chess game"
+    },
+    {
+      "description": "Have a computer-controlled opponent choose and make chess moves in response to the player's moves.",
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent"
+    }
+  ],
+  "session_id": "101265ebab3d46cea4d18df2a087c947",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play Chess against an AI opponent"
+}

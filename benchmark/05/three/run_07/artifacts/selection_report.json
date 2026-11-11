@@ -1,0 +1,272 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess_ai": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser client supports local computer-opponent games for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "properties.features.local_vs_agent; properties.games_enabled; properties.agent_difficulties_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishAgentMoveReq; components.schemas.ChessAgentMoveRequestedPayload and AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMoveRequested and publishMoveDecided; components.schemas.MoveRequestedPayload and MoveDecidedPayload (FEN input, UCI move output)",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          },
+          {
+            "location": "properties.difficulties.easy, medium, hard, expert; skill/movetime search profiles",
+            "uri": "resource:config:json-schema:wargaming-chess-agent-configuration"
+          },
+          {
+            "location": "operations.publishMatchCreate and publishMoveSubmitted; components.schemas.GameMatchCreateRequestPayload and GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The frontend and gateway also expose optional login, local human-versus-human play, online matchmaking, history, statistics, and leaderboard features; these are outside the requested local AI play."
+        ],
+        "justification": "The local frontend/gateway supports local computer-opponent play; the Game Engine documents Chess rules/turn enforcement and agent-turn coordination; the Chess Agent accepts FEN and move history and returns a legal UCI move, with easy through expert difficulty profiles. Provider coverage is full before integration; cross-service event wiring and side-to-color behavior remain unverified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-chess-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-chess-agent-service"
+        ]
+      },
+      "gomoku_ai": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser client supports local computer-opponent games for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "properties.features.local_vs_agent; properties.games_enabled; properties.agent_difficulties_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishAgentMoveReq; components.schemas.GomokuAgentMoveRequestedPayload and AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMoveRequested and publishMoveDecided; components.schemas.MoveRequestedPayload and MoveDecidedPayload (15/19 board, coordinate move)",
+            "uri": "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+          },
+          {
+            "location": "properties.agent.supported_board_sizes and properties.difficulties.easy, medium, hard, expert",
+            "uri": "resource:config:json-schema:wargaming-gomoku-agent-configuration"
+          },
+          {
+            "location": "operations.publishMatchCreate and publishMoveSubmitted; components.schemas.GameMatchCreateRequestPayload and GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The frontend and gateway also expose optional login, local human-versus-human play, online matchmaking, history, statistics, and leaderboard features; these are outside the requested local AI play."
+        ],
+        "justification": "The selected local frontend/gateway supports local computer-opponent play; the Game Engine documents GoMoku rules, match state, and agent-turn coordination; the GoMoku Agent implements legal move choice with easy through expert strategies. The engine and agent contracts both document 15/19 board sizes and coordinate moves. Provider coverage is full before integration, not end-to-end verification.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ]
+      },
+      "tictactoe_ai": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser client supports local computer-opponent games for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "properties.features.local_vs_agent; properties.games_enabled; properties.agent_difficulties_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          },
+          {
+            "location": "operations.publishMatchCreate and publishMoveSubmitted; components.schemas.GameMatchCreateRequestPayload and GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishAgentMoveReq; components.schemas.TicTacToeAgentMoveRequestedPayload and AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMoveRequested and publishMoveDecided; components.schemas.MoveRequestedPayload and MoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+          },
+          {
+            "location": "properties.difficulties.easy, medium, hard, expert; all can be enabled, mapping to random, heuristic, minimax, and perfect_minimax",
+            "uri": "resource:config:json-schema:wargaming-tictactoe-agent-configuration"
+          }
+        ],
+        "extra_features": [
+          "The frontend and gateway also expose optional login, local human-versus-human play, online matchmaking, history, statistics, and leaderboard features; these are outside the requested local AI play."
+        ],
+        "justification": "The selected local frontend/gateway exposes local-versus-agent matches; the Game Engine documents active state, legal-move and turn enforcement, and win/draw outcomes for TicTacToe; the TicTacToe agent accepts board state and difficulty and returns a legal move with easy through expert profiles. This is capability/provider coverage before integration, not proof that the separately developed services are wired and working together.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-tictactoe-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-tictactoe-agent-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration status is deferred/skipped. The local frontend root component:service:frontend:wargaming-frontend-service uses resource:config:json-schema:wargaming-frontend-configuration.websocket_url to reach resource:service:websocketserver:wargaming-web-socket-server at ws://localhost:8080/ws; the gateway then publishes game match-create/move events per api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations.publishMatchCreate/publishMoveSubmitted. The game engine root component:service:backend:wargaming-game-engine-service consumes corresponding game.{gameType}.match.create.requested and game.{gameType}.move.submitted events per api:asyncapi:wargaming-game-engine-asyncapi-spec. Although the contracts describe corresponding event families, no explicit dependency edge or tested binding/correlation chain connects gateway to engine. Configure/verify shared broker exchange, event delivery, request_id propagation, and client result correlation; Compose startup ordering alone does not establish this integration.",
+      "Game Engine component:service:backend:wargaming-game-engine-service emits agent.{gameType}.move.requested and consumes agent.{gameType}.move.decided (api:asyncapi:wargaming-game-engine-asyncapi-spec operations.publishAgentMoveReq/consumeAgentMoveDecided). The selected TicTacToe, Chess, and GoMoku agents consume and publish the matching game-specific topic families (their respective api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec, api:asyncapi:wargaming-chess-agent-asyncapi-spec, and api:asyncapi:wargaming-gomoku-agent-asyncapi-spec operations.consumeMoveRequested/publishMoveDecided). Payload shapes and difficulty names are documented compatibly, including Chess FEN/UCI and GoMoku 15/19 coordinate moves, but there are no explicit dependency edges from engine to agents and no runtime integration test; queue bindings, message routing, response consumption and timing must be verified.",
+      "Adaptation uncertainty: engine/agent APIs encode turn as player_1/player_2, while GoMoku board cells are black/white and TicTacToe cells are x/o; the API definitions do not specify the side-to-cell/color mapping. Chess agent input also combines standard FEN with player_1/player_2 turn. Verify these runtime mappings and board-state encoding. If the deployed code does not already map them consistently, merely transforming broker envelopes may not suffice and service changes may be necessary; adapter-only reuse is unverified.",
+      "The engine schema allows GoMoku boards of 15 or 19 and the GoMoku agent config/API also accepts 15 or 19; configure the same selected default board size and verify the gateway's optional board_size handling. The difficulty enum is easy/medium/hard/expert across gateway, engine, and agents, but all difficulty profiles must be enabled in each agent config and advertised by the gateway."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-game-history-service — provides durable records and history queries, not required for live local AI play; avoids adding an unnecessary database/service.",
+      "Other retrieved authentication, statistics, and leaderboard services were not selected because accounts and competitive/reporting features are not requested. The required broker and Redis remain in selected roots' explicit dependency closures."
+    ],
+    "supporting_capabilities": {
+      "authoritative_gameplay": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: creates matches, validates/applies moves, enforces turns/rules, detects wins/draws, and coordinates computer-agent turns",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, consumeAgentMoveDecided, publishAgentMoveReq, publishMoveAccepted, publishStateUpdated, and publishMatchFinished; schemas for all three game-specific agent requests",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.tictactoe/chess/gomoku: enabled and allow_agent_opponent settings",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The inspected Game Engine API and service metadata provide the discovered authoritative gameplay prerequisite for each requested game, and its runtime configuration supports enabling all three local agent-opponent modes.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "resource:service:datastore:wargaming-game-engine-redis"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    }
+  },
+  "session_id": "547a414c584140ebb1c50c306528ab42",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Provide authoritative match creation, turn and rule validation, accepted-move application, win/draw detection, and AI-turn coordination so a local player-versus-agent game can progress for each requested game.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.publishMatchCreate and publishMoveSubmitted; components.schemas.GameMatchCreateRequestPayload, GameMoveSubmittedPayload, and GameType",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "properties.features.local_vs_agent and games_enabled",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "authoritative_gameplay",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial candidate graphs include the frontend, WebSocket gateway, broker, and three move-selection agents. Their documented behavior covers UI/gateway event transport and AI move choice, but no inspected service in these graphs creates authoritative match state, applies player moves, or determines wins/draws.",
+      "justification": "The selected frontend/gateway contracts can request matches and submit player moves, but the gateway contract describes routing and event correlation, not authoritative game rules, state transitions, or completion. A match/gameplay provider is needed to make the requested play experience operable rather than just exposing move-oracle agents.",
+      "required_by": [
+        "tictactoe_ai",
+        "chess_ai",
+        "gomoku_ai"
+      ],
+      "title": "Maintain playable local game matches"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "chess_ai": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "authoritative_gameplay",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_ai",
+          "chess_ai",
+          "gomoku_ai"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "gomoku_ai": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "authoritative_gameplay",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_ai",
+          "chess_ai",
+          "gomoku_ai"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "tictactoe_ai": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "authoritative_gameplay",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_ai",
+          "chess_ai",
+          "gomoku_ai"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "status": "resolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

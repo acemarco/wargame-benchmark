@@ -1,0 +1,112 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let players start and play online multiplayer matches against other players for TicTacToe, GoMoku, and Chess.",
+      "id": "online_board_game_play",
+      "title": "Play board games online against other players"
+    },
+    {
+      "description": "Let players choose casual or ranked matches, with casual results excluded from Elo changes and ranked results affecting the applicable rating.",
+      "id": "casual_and_ranked_modes",
+      "title": "Support casual and ranked matches"
+    },
+    {
+      "description": "Show each player's statistics separately for TicTacToe, GoMoku, and Chess, including Elo, win rate, and total wins, losses, and draws.",
+      "id": "per_game_player_statistics",
+      "title": "View personal statistics by game type"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let players start and play online multiplayer matches against other players for TicTacToe, GoMoku, and Chess.",
+          "id": "online_board_game_play",
+          "title": "Play board games online against other players"
+        },
+        {
+          "description": "Let players choose casual or ranked matches, with casual results excluded from Elo changes and ranked results affecting the applicable rating.",
+          "id": "casual_and_ranked_modes",
+          "title": "Support casual and ranked matches"
+        },
+        {
+          "description": "Show each player's statistics separately for TicTacToe, GoMoku, and Chess, including Elo, win rate, and total wins, losses, and draws.",
+          "id": "per_game_player_statistics",
+          "title": "View personal statistics by game type"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let players start and play online multiplayer matches against other players for TicTacToe, GoMoku, and Chess.",
+          "id": "online_board_game_play",
+          "title": "Play board games online against other players"
+        },
+        {
+          "description": "Let players choose casual or ranked matches, with casual results excluded from Elo changes and ranked results affecting the applicable rating.",
+          "id": "casual_and_ranked_modes",
+          "title": "Support casual and ranked matches"
+        },
+        {
+          "description": "Show each player's statistics separately for TicTacToe, GoMoku, and Chess, including Elo, win rate, and total wins, losses, and draws.",
+          "id": "per_game_player_statistics",
+          "title": "View personal statistics by game type"
+        }
+      ],
+      "rationale": "Separated multiplayer gameplay, match-mode/rating behavior, and per-game statistics as distinct user-visible capabilities."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let players start and play online multiplayer matches against other players for TicTacToe, GoMoku, and Chess.",
+      "id": "online_board_game_play",
+      "title": "Play board games online against other players"
+    },
+    {
+      "description": "Let players choose casual or ranked matches, with casual results excluded from Elo changes and ranked results affecting the applicable rating.",
+      "id": "casual_and_ranked_modes",
+      "title": "Support casual and ranked matches"
+    },
+    {
+      "description": "Show each player's statistics separately for TicTacToe, GoMoku, and Chess, including Elo, win rate, and total wins, losses, and draws.",
+      "id": "per_game_player_statistics",
+      "title": "View personal statistics by game type"
+    }
+  ],
+  "session_id": "41384a413b9b4558821500248e850243",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Let players register or log in so the WebSocket gateway can associate online matchmaking and personal-statistics requests with an authenticated player identity.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service",
+        "component:service:backend:wargaming-game-statistics-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.receiveClientFrame description; components.schemas.ClientFrameSchema; components.schemas.AuthLoginRequestPayload/AuthRegisterRequestPayload; components.schemas.MatchmakingJoinPayload description (requires authenticated connection); components.schemas.StatsUserPayload description (requires authenticated connection)",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf rule online_pvp requires user_login; features.user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "player_account_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially shortlisted and inspected candidate graphs provide frontend, gateway, game-engine and statistics behaviors, but none implements account registration/login or token validation. The gateway only publishes authentication requests, so no in-pool provider satisfies this prerequisite.",
+      "justification": "The shortlisted WebSocket gateway exposes login and injects authenticated user identity into matchmaking and statistics requests; its contract says matchmaking and statistics require an authenticated connection. The current expanded pool has no independent authentication provider, so this is a necessary behavior for the requested authenticated online-player/statistics workflows.",
+      "required_by": [
+        "online_board_game_play",
+        "casual_and_ranked_modes",
+        "per_game_player_statistics"
+      ],
+      "title": "Authenticate players and provide stable player identities"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess online against other players. I want to play both casual games and rank games. Casual games should not affect my elo. Give me a feature to see my personal game statistics per game type such as my elo, win rate and total win/loss/draw"
+}

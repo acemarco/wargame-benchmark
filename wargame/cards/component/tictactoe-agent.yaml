@@ -1,0 +1,34 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-tictactoe-agent-service"
+
+metadata:
+  title: Wargaming TicTacToe Agent Service
+  description: >-
+    Stateless computer-opponent and move-selection service for 3-by-3
+    TicTacToe. Use this component to receive a board position, side to move, and
+    move history and return a legal row-and-column move. Configurable difficulty
+    ranges from random and tactical heuristic play through depth-limited and
+    perfect minimax, enabling easy, medium, hard, and unbeatable opponents.
+    Move requests and decisions use asynchronous topic-routed events, with
+    configurable concurrency and timeouts. HTTP is limited to health probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+
+config:
+  - "resource:config:json-schema:wargaming-tictactoe-agent-configuration"
+
+api:
+  - "api:openapi:wargaming-tictactoe-agent-openapi-spec"
+  - "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+
+deploy:
+  build: ./services/tictactoe-agent
+  port:
+    - host-port: null
+      container-port: 8087
+      description: Internal HTTP port for liveness and readiness probes; TicTacToe move requests and decisions use the message broker.
+  environment: null

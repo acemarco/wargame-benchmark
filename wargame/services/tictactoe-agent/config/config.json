@@ -1,0 +1,22 @@
+{
+  "$schema": "./config.schema.json",
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "tictactoe-agent.ingress",
+    "prefetch_count": 10,
+    "connection_heartbeat_seconds": 30
+  },
+  "agent": {
+    "max_concurrent_requests": 10,
+    "request_timeout_seconds": 5
+  },
+  "difficulties": {
+    "easy":   { "enabled": true, "strategy": "random" },
+    "medium": { "enabled": true, "strategy": "heuristic" },
+    "hard":   { "enabled": true, "strategy": "minimax", "max_depth": 4 },
+    "expert": { "enabled": true, "strategy": "perfect_minimax" }
+  },
+  "log_level": "info"
+}

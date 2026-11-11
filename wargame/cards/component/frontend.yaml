@@ -1,0 +1,32 @@
+kind: Component
+type: Service
+category: Frontend
+
+uri: "component:service:frontend:wargaming-frontend-service"
+
+metadata:
+  title: Wargaming Frontend
+  description: >-
+    Browser-based single-page application for account registration and login,
+    feature discovery, local player-versus-player or computer-opponent games,
+    online matchmaking, move submission, match history, player statistics, and
+    leaderboards. Use this component when an interactive game client is needed
+    for TicTacToe, Chess, or GoMoku. It communicates with a WebSocket gateway
+    using correlated JSON frames, and supports configurable connection and
+    reconnection behavior.
+
+dependency:
+  - "resource:service:websocketserver:wargaming-web-socket-server"
+
+config:
+  - "resource:config:json-schema:wargaming-frontend-configuration"
+
+api: null
+
+deploy:
+  build: ./services/frontend
+  port:
+    - host-port: 3000
+      container-port: 80
+      description: Published HTTP port that serves the browser application's static assets.
+  environment: null

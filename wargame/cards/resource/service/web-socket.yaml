@@ -1,0 +1,37 @@
+kind: Resource
+type: Service
+category: WebSocketServer
+
+uri: "resource:service:websocketserver:wargaming-web-socket-server"
+
+metadata:
+  title: Wargaming Web Socket Server
+  description: >-
+    Client-facing WebSocket gateway for interactive applications. Use this
+    resource to expose enabled features, route authentication, gameplay,
+    matchmaking, history, statistics, and leaderboard requests onto an
+    asynchronous event bus, and return correlated results to connected clients.
+    It validates authenticated identities, correlates JSON messages by
+    request_id, and broadcasts online match updates to participants. HTTP is
+    limited to liveness and readiness probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+
+config:
+  - "resource:config:json-schema:wargaming-web-socket-server-configuration"
+
+api:
+  - "api:openapi:wargaming-web-socket-server-openapi-spec"
+  - "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+
+deploy:
+  build: ./services/websocket-service
+  port:
+    - host-port: 8080
+      container-port: 8080
+      description: Published WebSocket endpoint for interactive client traffic.
+    - host-port: 8081
+      container-port: 8081
+      description: Published HTTP endpoint for liveness and readiness probes.
+  environment: null

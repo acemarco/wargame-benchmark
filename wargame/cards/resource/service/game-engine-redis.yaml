@@ -1,0 +1,33 @@
+kind: Resource
+type: Service
+category: datastore
+
+uri: "resource:service:datastore:wargaming-game-engine-redis"
+
+metadata:
+  title: Game Engine Redis
+  description: >-
+    Redis datastore for the Wargaming Game Engine's transient operational state.
+    Use this resource for active match snapshots, current boards and turns,
+    player assignments, matchmaking queues, and request deduplication state for
+    TicTacToe, Chess, and GoMoku. It supports low-latency gameplay coordination
+    and is distinct from the PostgreSQL databases used for durable accounts,
+    completed game history, and player statistics. Redis data is persisted in
+    the game-engine volume for container restarts.
+
+dependency:
+  - "resource:volume:volumemount:wargaming-game-engine-redis-data"
+
+config: null
+
+api: null
+
+deploy:
+  image: redis
+  tag: 8-alpine
+  command: ["redis-server", "--appendonly", "yes"]
+  port:
+    - host-port: null
+      container-port: 6379
+      description: Internal Redis client port used by the Game Engine for live state.
+  environment: null

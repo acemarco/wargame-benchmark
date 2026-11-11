@@ -1,0 +1,14 @@
+kind: Resource
+type: Volume
+category: VolumeMount
+
+uri: "resource:volume:volumemount:wargaming-message-broker-data"
+
+metadata:
+  title: Wargaming Message Broker Data
+  description: >-
+    Persistent Docker volume for RabbitMQ definitions, queues, durable messages,
+    users, virtual hosts, and other Wargaming message-broker state.
+
+name: rabbitmq-data
+container-path: /var/lib/rabbitmq

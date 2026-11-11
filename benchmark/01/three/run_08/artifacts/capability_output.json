@@ -1,0 +1,69 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a person play Tic-Tac-Toe by making moves on a 3×3 board, enforcing turns and legal moves, and identifying wins or a draw.",
+      "id": "tic_tac_toe_gameplay",
+      "title": "Play a game of Tic-Tac-Toe"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a person play Tic-Tac-Toe by making moves on a 3×3 board, enforcing turns and legal moves, and identifying wins or a draw.",
+          "id": "tic_tac_toe_gameplay",
+          "title": "Play a game of Tic-Tac-Toe"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a person play Tic-Tac-Toe by making moves on a 3×3 board, enforcing turns and legal moves, and identifying wins or a draw.",
+          "id": "tic_tac_toe_gameplay",
+          "title": "Play a game of Tic-Tac-Toe"
+        }
+      ],
+      "rationale": "The request is for an application to play Tic-Tac-Toe; this captures the essential interactive game behavior without assuming a particular interface or product."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a person play Tic-Tac-Toe by making moves on a 3×3 board, enforcing turns and legal moves, and identifying wins or a draw.",
+      "id": "tic_tac_toe_gameplay",
+      "title": "Play a game of Tic-Tac-Toe"
+    }
+  ],
+  "session_id": "f5aa96bc76c04be7b263c062094ff4be",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide a user-facing interactive application that renders the Tic-Tac-Toe board, lets a person initiate and play a match, and presents accepted moves and the game outcome.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "info.description; operations/channels are RabbitMQ pub/sub gameplay events rather than a user-facing client interface",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "info.description; paths expose only /health and /ready",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "interactive_game_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial shortlist includes backend gameplay and move-agent services but no interactive client. The Game Engine's OpenAPI documents only health/readiness and its AsyncAPI is event-based, which establishes that these candidates alone do not supply the user-facing application.",
+      "justification": "The selected Game Engine is a backend event service and its inspected contracts expose only broker-routed gameplay and health probes. The confirmed request is for an application a person can use to play; the current candidate pool does not contain a documented interactive client, so a user-facing application is a necessary supporting behavior rather than an integration-only wiring task.",
+      "required_by": [
+        "tic_tac_toe_gameplay"
+      ],
+      "title": "Provide an interactive Tic-Tac-Toe client"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe"
+}

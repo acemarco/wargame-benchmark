@@ -1,0 +1,123 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play a complete game of TicTacToe, including legal moves and determining the outcome.",
+      "id": "tictactoe",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play a complete game of Chess, including legal moves and determining the outcome.",
+      "id": "chess",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play a complete game of GoMoku, including legal moves and determining the outcome.",
+      "id": "gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Allow two people to take turns playing on the same local application or device.",
+      "id": "local_two_player",
+      "title": "Play locally with a friend"
+    },
+    {
+      "description": "Allow a person to play against a computer-controlled opponent and choose between different difficulty modes.",
+      "id": "ai_difficulty",
+      "title": "Play against AI at different difficulty modes"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play a complete game of TicTacToe, including legal moves and determining the outcome.",
+          "id": "tictactoe",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play a complete game of Chess, including legal moves and determining the outcome.",
+          "id": "chess",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play a complete game of GoMoku, including legal moves and determining the outcome.",
+          "id": "gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Allow two people to take turns playing on the same local application or device.",
+          "id": "local_two_player",
+          "title": "Play locally with a friend"
+        },
+        {
+          "description": "Allow a person to play against a computer-controlled opponent and choose between different difficulty modes.",
+          "id": "ai_difficulty",
+          "title": "Play against AI at different difficulty modes"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play a complete game of TicTacToe, including legal moves and determining the outcome.",
+          "id": "tictactoe",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play a complete game of Chess, including legal moves and determining the outcome.",
+          "id": "chess",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Play a complete game of GoMoku, including legal moves and determining the outcome.",
+          "id": "gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Allow two people to take turns playing on the same local application or device.",
+          "id": "local_two_player",
+          "title": "Play locally with a friend"
+        },
+        {
+          "description": "Allow a person to play against a computer-controlled opponent and choose between different difficulty modes.",
+          "id": "ai_difficulty",
+          "title": "Play against AI at different difficulty modes"
+        }
+      ],
+      "rationale": "I separated the three distinct games from the two requested play modes so catalogue evidence can assess coverage for each without assuming one service provides all of them."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play a complete game of TicTacToe, including legal moves and determining the outcome.",
+      "id": "tictactoe",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play a complete game of Chess, including legal moves and determining the outcome.",
+      "id": "chess",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Play a complete game of GoMoku, including legal moves and determining the outcome.",
+      "id": "gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Allow two people to take turns playing on the same local application or device.",
+      "id": "local_two_player",
+      "title": "Play locally with a friend"
+    },
+    {
+      "description": "Allow a person to play against a computer-controlled opponent and choose between different difficulty modes.",
+      "id": "ai_difficulty",
+      "title": "Play against AI at different difficulty modes"
+    }
+  ],
+  "session_id": "dabb82264fd649e99676c79828d8989e",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally with my friend or against an AI opponent with different difficulty mode"
+}

@@ -1,0 +1,83 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Provide an application experience for playing Tic-Tac-Toe, including a playable board and the game rules needed to complete a match.",
+      "id": "play_tictactoe",
+      "title": "Play Tic-Tac-Toe"
+    },
+    {
+      "description": "Provide an application experience for playing GoMoku, including a playable board and the game rules needed to complete a match.",
+      "id": "play_gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Provide an application experience for playing Chess, including a playable board and the game rules needed to complete a match.",
+      "id": "play_chess",
+      "title": "Play Chess"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Provide an application experience for playing Tic-Tac-Toe, including a playable board and the game rules needed to complete a match.",
+          "id": "play_tictactoe",
+          "title": "Play Tic-Tac-Toe"
+        },
+        {
+          "description": "Provide an application experience for playing GoMoku, including a playable board and the game rules needed to complete a match.",
+          "id": "play_gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Provide an application experience for playing Chess, including a playable board and the game rules needed to complete a match.",
+          "id": "play_chess",
+          "title": "Play Chess"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Provide an application experience for playing Tic-Tac-Toe, including a playable board and the game rules needed to complete a match.",
+          "id": "play_tictactoe",
+          "title": "Play Tic-Tac-Toe"
+        },
+        {
+          "description": "Provide an application experience for playing GoMoku, including a playable board and the game rules needed to complete a match.",
+          "id": "play_gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Provide an application experience for playing Chess, including a playable board and the game rules needed to complete a match.",
+          "id": "play_chess",
+          "title": "Play Chess"
+        }
+      ],
+      "rationale": "The request names three distinct games, so each game-playing behavior is proposed separately to preserve the requested coverage."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Provide an application experience for playing Tic-Tac-Toe, including a playable board and the game rules needed to complete a match.",
+      "id": "play_tictactoe",
+      "title": "Play Tic-Tac-Toe"
+    },
+    {
+      "description": "Provide an application experience for playing GoMoku, including a playable board and the game rules needed to complete a match.",
+      "id": "play_gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Provide an application experience for playing Chess, including a playable board and the game rules needed to complete a match.",
+      "id": "play_chess",
+      "title": "Play Chess"
+    }
+  ],
+  "session_id": "0f7efbb2c28f47f985478fc6cc31d7a1",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess"
+}

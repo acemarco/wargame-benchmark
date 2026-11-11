@@ -1,0 +1,134 @@
+kind: API
+type: asyncapi
+
+uri: "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+
+metadata:
+  title: Wargaming TicTacToe Agent AsyncAPI spec
+  description: >-
+    Event contract for requesting a move from a 3-by-3 TicTacToe board and receiving a
+    legal row-and-column decision.
+
+definition:
+  asyncapi: 3.0.0
+  info:
+    title: TicTacToe Agent Service — Event API
+    version: 1.0.0
+    description: |
+      Pure-Python TicTacToe move oracle. Subscribes to `agent.tictactoe.move.requested`,
+      publishes `agent.tictactoe.move.decided`. Pure pub/sub.
+
+  defaultContentType: application/json
+
+  servers:
+    rabbitmq:
+      host: rabbitmq:5672
+      protocol: amqp
+      bindings:
+        amqp:
+          virtualHost: /wargame
+
+  channels:
+    moveRequested:
+      address: agent.tictactoe.move.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MoveRequested' } }
+
+    moveDecided:
+      address: agent.tictactoe.move.decided
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MoveDecided' } }
+
+  operations:
+    consumeMoveRequested: { action: receive, channel: { $ref: '#/channels/moveRequested' } }
+    publishMoveDecided:   { action: send,    channel: { $ref: '#/channels/moveDecided' } }
+
+  components:
+    schemas:
+      Envelope:
+        type: object
+        required: [schema_version, event_id, event_type, occurred_at, payload]
+        properties:
+          schema_version: { const: "1.0.0" }
+          event_id:       { type: string, format: uuid }
+          event_type:     { type: string }
+          occurred_at:    { type: string, format: date-time }
+          request_id:     { type: string, format: uuid }
+          actor:
+            type: object
+            properties:
+              user_id:       { type: string }
+              connection_id: { type: string }
+          payload:        { type: object }
+
+      Difficulty: { type: string, enum: [easy, medium, hard, expert] }
+
+      MoveRequestedPayload:
+        type: object
+        required: [match_id, game_type, difficulty, board_state, board, to_move, move_history]
+        properties:
+          match_id:   { type: string, format: uuid }
+          game_type:  { const: tictactoe }
+          difficulty: { $ref: '#/components/schemas/Difficulty' }
+          board_state:
+            type: object
+            required: [board]
+            properties:
+              board: { $ref: '#/components/schemas/Board' }
+          board:
+            $ref: '#/components/schemas/Board'
+          to_move:    { type: string, enum: [player_1, player_2] }
+          move_history:
+            type: array
+            items: { $ref: '#/components/schemas/Move' }
+
+      MoveDecidedPayload:
+        type: object
+        required: [match_id, game_type, move, think_time_ms]
+        properties:
+          match_id: { type: string, format: uuid }
+          game_type: { const: tictactoe }
+          move: { $ref: '#/components/schemas/Move' }
+          think_time_ms: { type: integer, minimum: 0 }
+
+      Board:
+        type: array
+        minItems: 3
+        maxItems: 3
+        description: "3x3 row-major grid. Cells are 'x', 'o', or ''."
+        items:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: ["x", "o", ""] }
+
+      Move:
+        type: object
+        required: [row, col]
+        properties:
+          row: { type: integer, minimum: 0, maximum: 2 }
+          col: { type: integer, minimum: 0, maximum: 2 }
+
+    messages:
+      MoveRequested:
+        name: MoveRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "agent.tictactoe.move.requested" }
+                payload:    { $ref: '#/components/schemas/MoveRequestedPayload' }
+      MoveDecided:
+        name: MoveDecided
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "agent.tictactoe.move.decided" }
+                payload:    { $ref: '#/components/schemas/MoveDecidedPayload' }

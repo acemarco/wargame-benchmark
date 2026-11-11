@@ -1,0 +1,83 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a player participate in a TicTacToe game by making moves and viewing the board and game state.",
+      "id": "tictactoe_play",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Let a player participate in a GoMoku game by making moves and viewing the board and game state.",
+      "id": "gomoku_play",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Let a player participate in a Chess game by making moves and viewing the board and game state.",
+      "id": "chess_play",
+      "title": "Play Chess"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a player participate in a TicTacToe game by making moves and viewing the board and game state.",
+          "id": "tictactoe_play",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Let a player participate in a GoMoku game by making moves and viewing the board and game state.",
+          "id": "gomoku_play",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Let a player participate in a Chess game by making moves and viewing the board and game state.",
+          "id": "chess_play",
+          "title": "Play Chess"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a player participate in a TicTacToe game by making moves and viewing the board and game state.",
+          "id": "tictactoe_play",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Let a player participate in a GoMoku game by making moves and viewing the board and game state.",
+          "id": "gomoku_play",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Let a player participate in a Chess game by making moves and viewing the board and game state.",
+          "id": "chess_play",
+          "title": "Play Chess"
+        }
+      ],
+      "rationale": "I have treated each named game as a separate requested gameplay capability, without assuming online play, a computer opponent, or a particular player mode."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a player participate in a TicTacToe game by making moves and viewing the board and game state.",
+      "id": "tictactoe_play",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Let a player participate in a GoMoku game by making moves and viewing the board and game state.",
+      "id": "gomoku_play",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Let a player participate in a Chess game by making moves and viewing the board and game state.",
+      "id": "chess_play",
+      "title": "Play Chess"
+    }
+  ],
+  "session_id": "29d6d7a103e24e36a35d426a017110d2",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess"
+}

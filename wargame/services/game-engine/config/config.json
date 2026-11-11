@@ -1,0 +1,46 @@
+{
+  "$schema": "./config.schema.json",
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "game-engine.ingress",
+    "prefetch_count": 50,
+    "connection_heartbeat_seconds": 30
+  },
+  "redis": {
+    "url": "redis://game-engine-redis:6379/0",
+    "key_prefix": "game-engine:",
+    "live_match_ttl_seconds": 86400
+  },
+  "games": {
+    "tictactoe": {
+      "enabled": true,
+      "board_size": 3,
+      "allow_agent_opponent": true,
+      "allow_online_pvp": true,
+      "allow_ranked": true
+    },
+    "chess": {
+      "enabled": true,
+      "board_size": 8,
+      "allow_agent_opponent": true,
+      "allow_online_pvp": true,
+      "allow_ranked": true
+    },
+    "gomoku": {
+      "enabled": true,
+      "board_size": 15,
+      "allow_agent_opponent": true,
+      "allow_online_pvp": true,
+      "allow_ranked": true
+    }
+  },
+  "matchmaking": {
+    "queue_check_interval_ms": 1000,
+    "max_elo_gap_initial": 100,
+    "max_elo_gap_expansion_per_sec": 10,
+    "max_wait_seconds": 120
+  },
+  "log_level": "info"
+}

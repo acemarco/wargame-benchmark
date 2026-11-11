@@ -1,0 +1,37 @@
+kind: Resource
+type: Service
+category: datastore
+
+uri: "resource:service:datastore:wargaming-game-statistics-database"
+
+metadata:
+  title: Wargaming Game Statistics Database
+  description: >-
+    PostgreSQL 17 datastore dedicated to player aggregates, Elo ratings,
+    processed-match and event deduplication, and transactional outbox records
+    used by the Game Statistics Service.
+
+dependency:
+  - "resource:volume:volumemount:wargaming-game-statistics-database-data"
+
+config: null
+
+api: null
+
+deploy:
+  image: postgres
+  tag: 17-alpine
+  port:
+    - host-port: null
+      container-port: 5432
+      description: Internal PostgreSQL client port used by the Game Statistics Service.
+  environment:
+    - name: POSTGRES_DB
+      value: stats
+      description: Database created during datastore initialization.
+    - name: POSTGRES_USER
+      value: stats
+      description: Database user created during datastore initialization.
+    - name: POSTGRES_PASSWORD
+      value: stats
+      description: Local-development password for the initialization user.

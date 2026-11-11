@@ -1,0 +1,68 @@
+{
+  "session_id": "551659d321154ef8a2833aa630a305c7",
+  "user_query": "Give me an application to play Chess against an AI opponent",
+  "phase": "awaiting_capability_confirmation",
+  "revision": 1,
+  "proposed_capabilities": [
+    {
+      "id": "chess_vs_ai",
+      "title": "Play chess against an AI opponent",
+      "description": "Play a game of chess against a computer-controlled opponent: enter moves, have the opponent choose chess moves in response, and follow the game state through its conclusion."
+    }
+  ],
+  "proposal_version": 1,
+  "confirmation_messages": [],
+  "capability_history": [
+    {
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "id": "chess_vs_ai",
+          "title": "Play chess against an AI opponent",
+          "description": "Play a game of chess against a computer-controlled opponent: enter moves, have the opponent choose chess moves in response, and follow the game state through its conclusion."
+        }
+      ],
+      "rationale": "This captures the requested player-facing activity without assuming optional features such as difficulty settings, accounts, or multiplayer.",
+      "confirmation_method": null,
+      "confirmed_capabilities": []
+    }
+  ],
+  "pending_confirmation_message": null,
+  "confirmed_capabilities": [],
+  "supporting_capabilities": {},
+  "supporting_existing_pool": {},
+  "supporting_withdrawals": {},
+  "active_retrieval_ids": [],
+  "supporting_discovery_rounds": 0,
+  "retrieval_rounds": [],
+  "initial_pass_snapshot": null,
+  "candidate_uris": {},
+  "candidate_results": {},
+  "search_queries": {},
+  "search_requested_k": {},
+  "rerank_requested_k": {},
+  "search_results": {},
+  "reranked_capabilities": [],
+  "candidate_expansions": {},
+  "inspected_attachments": {},
+  "selection_report": null,
+  "selection_annotations": [],
+  "selected_components": {},
+  "expansion": null,
+  "service_keys": {},
+  "deployment_decisions": {},
+  "secret_manifests": {},
+  "unresolved_values": [],
+  "validation_diagnostics": {},
+  "outcome": null,
+  "config_manifests": {},
+  "bundle_artifact_hash": null,
+  "final_compose_path": null,
+  "awaiting": {
+    "type": "capability_confirmation",
+    "rationale": "This captures the requested player-facing activity without assuming optional features such as difficulty settings, accounts, or multiplayer."
+  },
+  "failure": null,
+  "created_at": "2026-10-29T09:39:52.444000",
+  "updated_at": "2026-10-29T09:39:55.199000"
+}

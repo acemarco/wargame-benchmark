@@ -1,0 +1,144 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "tictactoe_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "operations consumeMatchCreateRequested and consumeMoveSubmitted; publishMoveAccepted, publishStateUpdated, and publishMatchFinished; MatchFinishedPayload.result.outcome enum player_1_wins/player_2_wins/draw",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.tictactoe.enabled, board_size const 3; description says local_pvp is baseline play mode and requires no additional mode flag",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: browser SPA supporting local player-versus-player games and move submission",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations receiveClientFrame, sendServerFrame, publishMatchCreate, publishMoveSubmitted, consumeGameState, consumeMatchLifecycle, consumeMoveResult",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "properties.features.local_pvp and games_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises other games and optional login, matchmaking, history, statistics, and leaderboard features; these are not enabled for this deployment."
+        ],
+        "justification": "The Game Engine documents TicTacToe match creation, move validation/application, turn/state updates, and win/draw outcomes. The frontend documents interactive local PvP and a gateway dependency; the gateway exposes client frames and a documented broker event bridge. The chosen mode is local two-human PvP, so an AI opponent, online matchmaking, accounts, and statistics are not needed. `full` means the underlying providers are present, not that the cross-service application has been tested.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Cross-app integration is deferred/skipped. The selected frontend (component:service:frontend:wargaming-frontend-service) speaks correlated JSON WebSocket frames with the gateway (resource:service:websocketserver:wargaming-web-socket-server; api:asyncapi:wargaming-web-socket-server-asyncapi-spec), which publishes broker events; the engine (component:service:backend:wargaming-game-engine-service; api:asyncapi:wargaming-game-engine-asyncapi-spec) consumes those same gameplay request routing keys and publishes state/move/lifecycle results that the gateway subscribes to. Configure the shared RabbitMQ exchange/vhost and matching frontend-to-gateway URL, then verify runtime frame/event correlation and board rendering; matching documented event names/contracts do not establish that this deployment works end to end.",
+      "Chosen local mode is local_pvp only. The frontend/gateway/engine event schemas use UUID match/request identities and gateway-enriched participant fields; runtime client-to-gateway-to-engine identity and correlation behavior has not been exercised. No authentication is enabled or required for the documented match-creation and move-submission requests in this mode.",
+      "The deployment will expose the browser application at host port 3000 and WebSocket gateway at host port 8080. The frontend browser URL must use the host-reachable gateway address (ws://localhost:8080/ws for local use); containers must use the internal broker service endpoint. These addresses are configuration decisions, not verified runtime connectivity."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-tictactoe-agent-service — not selected because computer-opponent play is optional and the requested base game can be played in local two-human PvP; this agent's event contract is not needed for the selected mode.",
+      "component:service:backend:wargaming-game-statistics-service — ratings, aggregates, and leaderboards are optional and not required to play a basic TicTacToe game."
+    ],
+    "supporting_capabilities": {
+      "interactive_game_client": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser SPA with local player-versus-player games, communicating with a WebSocket gateway",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "metadata.description: client-facing WebSocket gateway routes gameplay requests to the event bus and returns correlated results",
+            "uri": "resource:service:websocketserver:wargaming-web-socket-server"
+          },
+          {
+            "location": "channels ws.client and broker.game.match.create.requested, broker.game.move.submitted, broker.game.state.updates, broker.game.match.lifecycle, broker.game.move.result; operations for corresponding send/receive paths",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "properties.websocket_url and feature_flags_source",
+            "uri": "resource:config:json-schema:wargaming-frontend-configuration"
+          },
+          {
+            "location": "properties.features.local_pvp and games_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The browser SPA is a documented local PvP game client and the required WebSocket gateway is included as an explicit dependency with documented client-frame and game-event operations.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      }
+    }
+  },
+  "session_id": "19b54b766e7d4e97a2f126e31b0fc40c",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Provide a user-facing interactive client that lets a player start a TicTacToe game, submit moves, and view updated board and game outcomes using the game service.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "paths: only /health and /ready; description states all gameplay business logic flows via RabbitMQ",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        },
+        {
+          "location": "operations consumeMatchCreateRequested/consumeMoveSubmitted and publishStateUpdated/publishMatchFinished; business interface is asynchronous events",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "interactive_game_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially shortlisted engine, TicTacToe agent, and statistics graphs contain no user-facing browser client or client-facing gameplay interface; the engine's inspected HTTP API is health-only and gameplay is event-based.",
+      "justification": "The engine implements the game rules but its documented HTTP surface is health/readiness only and gameplay is exposed as broker events. A user-facing client is needed to make this usable as an application to play.",
+      "required_by": [
+        "tictactoe_gameplay"
+      ],
+      "title": "Interactive game-playing interface"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "tictactoe_gameplay": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "interactive_game_client",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_gameplay"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "status": "resolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

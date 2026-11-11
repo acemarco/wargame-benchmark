@@ -1,0 +1,65 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a person play a game of TicTacToe by making moves on a game board and seeing the game state and outcome.",
+      "id": "play_tictactoe",
+      "title": "Play TicTacToe"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a person play a game of TicTacToe by making moves on a game board and seeing the game state and outcome.",
+          "id": "play_tictactoe",
+          "title": "Play TicTacToe"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a person play a game of TicTacToe by making moves on a game board and seeing the game state and outcome.",
+          "id": "play_tictactoe",
+          "title": "Play TicTacToe"
+        }
+      ],
+      "rationale": "I interpret the request as wanting the core interactive TicTacToe gameplay experience."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a person play a game of TicTacToe by making moves on a game board and seeing the game state and outcome.",
+      "id": "play_tictactoe",
+      "title": "Play TicTacToe"
+    }
+  ],
+  "session_id": "9f0e0285164040158d106720ea6c32c3",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "A user-facing client that displays a TicTacToe board and accepts human moves.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "The engine's gameplay operations are asynchronous events.",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "interactive_tictactoe_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initial reranked pool contains the game engine and move agents; none provides a client UI.",
+      "justification": "A human-facing game requires a way to display a board and collect moves; the selected service documents only asynchronous gameplay messaging, not a UI.",
+      "required_by": [
+        "play_tictactoe"
+      ],
+      "title": "Interactive TicTacToe client"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe"
+}

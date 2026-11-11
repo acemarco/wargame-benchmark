@@ -1,0 +1,23 @@
+{
+  "$schema": "./config.schema.json",
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "gomoku-agent.ingress",
+    "prefetch_count": 4,
+    "connection_heartbeat_seconds": 30
+  },
+  "agent": {
+    "max_concurrent_requests": 4,
+    "request_timeout_seconds": 15,
+    "supported_board_sizes": [15, 19]
+  },
+  "difficulties": {
+    "easy":   { "enabled": true, "strategy": "random" },
+    "medium": { "enabled": true, "strategy": "pattern" },
+    "hard":   { "enabled": true, "strategy": "minimax", "depth": 3 },
+    "expert": { "enabled": true, "strategy": "mcts", "simulations": 5000 }
+  },
+  "log_level": "info"
+}

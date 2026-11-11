@@ -1,0 +1,34 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-gomoku-agent-service"
+
+metadata:
+  title: Wargaming GoMoku Agent Service
+  description: >-
+    Stateless computer-opponent and move-selection service for GoMoku and
+    five-in-a-row games on 15-by-15 or 19-by-19 boards. Use this component to
+    choose legal coordinate moves from board state, side, move history, and the
+    previous move. It provides easy, medium, hard, and expert play using random,
+    pattern-scoring, minimax, and Monte Carlo strategies, including immediate
+    win and block detection. Move requests and decisions use asynchronous
+    topic-routed events. HTTP is limited to health probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+
+config:
+  - "resource:config:json-schema:wargaming-gomoku-agent-configuration"
+
+api:
+  - "api:openapi:wargaming-gomoku-agent-openapi-spec"
+  - "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+
+deploy:
+  build: ./services/gomoku-agent
+  port:
+    - host-port: null
+      container-port: 8088
+      description: Internal HTTP port for liveness and readiness probes; GoMoku move requests and decisions use the message broker.
+  environment: null

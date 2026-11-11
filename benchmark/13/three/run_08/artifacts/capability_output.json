@@ -1,0 +1,169 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play GoMoku games locally and online.",
+      "id": "gomoku_play",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Play TicTacToe games locally and online.",
+      "id": "tictactoe_play",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play Chess games locally and online.",
+      "id": "chess_play",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Authenticate a player to use online game features.",
+      "id": "online_login",
+      "title": "Log in for online games"
+    },
+    {
+      "description": "Review records of previously played games.",
+      "id": "game_history",
+      "title": "Review game history"
+    },
+    {
+      "description": "Keep and review statistics about game results and performance.",
+      "id": "game_statistics",
+      "title": "Track game statistics"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play GoMoku games locally and online.",
+          "id": "gomoku_play",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Play TicTacToe games locally and online.",
+          "id": "tictactoe_play",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play Chess games locally and online.",
+          "id": "chess_play",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Authenticate a player to use online game features.",
+          "id": "online_login",
+          "title": "Log in for online games"
+        },
+        {
+          "description": "Review records of previously played games.",
+          "id": "game_history",
+          "title": "Review game history"
+        },
+        {
+          "description": "Keep and review statistics about game results and performance.",
+          "id": "game_statistics",
+          "title": "Track game statistics"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play GoMoku games locally and online.",
+          "id": "gomoku_play",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Play TicTacToe games locally and online.",
+          "id": "tictactoe_play",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Play Chess games locally and online.",
+          "id": "chess_play",
+          "title": "Play Chess"
+        },
+        {
+          "description": "Authenticate a player to use online game features.",
+          "id": "online_login",
+          "title": "Log in for online games"
+        },
+        {
+          "description": "Review records of previously played games.",
+          "id": "game_history",
+          "title": "Review game history"
+        },
+        {
+          "description": "Keep and review statistics about game results and performance.",
+          "id": "game_statistics",
+          "title": "Track game statistics"
+        }
+      ],
+      "rationale": "Separated the three requested game types so coverage can be assessed independently, while keeping online login, history, and statistics as distinct user-facing behaviors."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play GoMoku games locally and online.",
+      "id": "gomoku_play",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Play TicTacToe games locally and online.",
+      "id": "tictactoe_play",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Play Chess games locally and online.",
+      "id": "chess_play",
+      "title": "Play Chess"
+    },
+    {
+      "description": "Authenticate a player to use online game features.",
+      "id": "online_login",
+      "title": "Log in for online games"
+    },
+    {
+      "description": "Review records of previously played games.",
+      "id": "game_history",
+      "title": "Review game history"
+    },
+    {
+      "description": "Keep and review statistics about game results and performance.",
+      "id": "game_statistics",
+      "title": "Track game statistics"
+    }
+  ],
+  "session_id": "8471b5d9f6be47aeba92d54c4b5fa319",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Verify login credentials and registration requests, issue access tokens, and validate bearer tokens needed for authenticated online gameplay, history, and statistics requests.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.publishAuthLogin, publishAuthRegister, publishAuthTokenValidate; channels broker.auth.login.requested, broker.auth.register.requested, broker.auth.token.validate.requested; AuthLoginSuccessPayload and AuthTokenValidatedPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "features.user_login; description describes user registration and login; required feature policy for online_pvp, history, and statistics",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "account_authentication_backend",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial candidate pool contains the frontend, WebSocket gateway, game engine, game history, game statistics, and game agents, but no account-authentication service. The gateway AsyncAPI documents auth request and result messages, not credential-verification implementation.",
+      "justification": "The selected frontend/gateway supports a client login flow and publishes credential/token requests, but those events require a backend provider to verify accounts and issue/validate tokens. No authentication provider is included in the current shortlisted and expanded graphs.",
+      "required_by": [
+        "online_login"
+      ],
+      "title": "Authenticate accounts and issue/validate tokens"
+    }
+  ],
+  "user_query": "Give me an application to play GoMoku, TicTacToe and Chess locally and online. I want to have a login feature for online games. I want to review my game history and keep track of my game statistics as well"
+}

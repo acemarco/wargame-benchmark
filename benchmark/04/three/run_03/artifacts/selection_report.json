@@ -1,0 +1,160 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "ai_chess_opponent": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description (Chess position analysis, legal UCI move selection, difficulty profiles)",
+            "uri": "component:service:backend:wargaming-chess-agent-service"
+          },
+          {
+            "location": "operations.consumeMoveRequested; operations.publishMoveDecided; components.schemas.MoveRequestedPayload; components.schemas.MoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          },
+          {
+            "location": "operations.publishAgentMoveReq; operations.consumeAgentMoveDecided; components.schemas.ChessAgentMoveRequestedPayload; components.schemas.AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.properties.chess.properties.allow_agent_opponent (enables local agent matches)",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          }
+        ],
+        "extra_features": [
+          "The Chess Agent offers easy, medium, hard and expert profiles and random legal-move fallback when engine analysis is unavailable."
+        ],
+        "justification": "The Chess Agent documents FEN and UCI-based Chess move analysis and selection and exposes asynchronous request/decision operations. The Game Engine can coordinate agent turns and its Chess agent-request and agent-decision contracts carry FEN/UCI Chess data. This is full provider coverage before integration; the broker wiring and runtime behavior have not been tested.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-chess-agent-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-chess-agent-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "chess_gameplay": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description (browser SPA supports Chess, local computer-opponent games, move submission)",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; operations.publishMatchCreate; operations.publishMoveSubmitted; operations.consumeGameState; operations.consumeMatchLifecycle; operations.consumeMoveResult; components.schemas.GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested; operations.consumeMoveSubmitted; operations.publishStateUpdated; operations.publishMoveAccepted; operations.publishMoveRejected; operations.publishMatchFinished",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The frontend also offers account and login, online matchmaking, history, statistics and leaderboards; these features are not needed for this request.",
+          "The Game Engine also supports other games and online matchmaking; these are not enabled for the requested subset."
+        ],
+        "justification": "The selected frontend is documented as a browser application for Chess and local computer-opponent games. The WebSocket contract accepts match-creation and move-submission frames and returns game-state, lifecycle and move-result events. The Game Engine documents Chess match creation, UCI move validation/application, state updates and outcomes. These provide the requested human-facing chess game behavior as providers; interoperability is assessed separately and is not asserted by this coverage basis.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is deferred/skipped and unverified. Selected roots are component:service:frontend:wargaming-frontend-service, component:service:backend:wargaming-game-engine-service, and component:service:backend:wargaming-chess-agent-service. Their graph also contains resource:service:websocketserver:wargaming-web-socket-server, resource:service:messagebroker:wargaming-message-broker, and resource:service:datastore:wargaming-game-engine-redis. The frontend must connect to the gateway WebSocket at /ws; the gateway must publish game.chess.match.create.requested and game.chess.move.submitted and consume the engine's state/lifecycle/move-result events; the engine must publish agent.chess.move.requested and consume agent.chess.move.decided. Relevant contracts: api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations publishMatchCreate, publishMoveSubmitted, consumeGameState, consumeMatchLifecycle, consumeMoveResult; api:asyncapi:wargaming-game-engine-asyncapi-spec operations consumeMatchCreateRequested, consumeMoveSubmitted, publishStateUpdated, publishAgentMoveReq, consumeAgentMoveDecided; api:asyncapi:wargaming-chess-agent-asyncapi-spec operations consumeMoveRequested, publishMoveDecided. The Chess Agent request and engine chess-agent request both specify FEN position, player_1/player_2 turn, difficulty and UCI history, and their decisions use UCI moves on the agent.chess.* routes. This appears contract-aligned, but route bindings, runtime gateway correlation/broadcast behavior, service execution, and the full application have not been tested; Compose startup ordering will not establish readiness or integration."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-gomoku-agent-service — only provides GoMoku moves, not Chess.",
+      "component:service:backend:wargaming-tictactoe-agent-service — only provides TicTacToe moves, not Chess.",
+      "Do not select additional frontend-advertised account, history, statistics, or matchmaking services; those are not needed for local Chess against an AI."
+    ],
+    "supporting_capabilities": {
+      "interactive_chess_client": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description (browser SPA for interactive Chess and local computer-opponent games)",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "channels.ws.client; operations.receiveClientFrame; operations.sendServerFrame; components.schemas.ClientFrameSchema; components.schemas.GameMatchCreateRequestPayload; components.schemas.GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The selected frontend provides the documented browser client, and its required WebSocket dependency documents a client-facing /ws channel, match-creation and move-submission frames, and server results/features. This meets the discovered client prerequisite at provider level. Actual cross-service integration is not verified.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      }
+    }
+  },
+  "session_id": "bf27aad39c5b4e8a9c666287ad63723c",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Provide a user-facing interactive chessboard through which a person can start a Chess game against the computer, submit moves, and see updated board state and game outcomes.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.consumeMatchCreateRequested; operations.consumeMoveSubmitted; operations.publishStateUpdated; operations.publishMatchFinished (business interfaces are message-broker events, not a documented user-facing board UI)",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "info.description; paths (only /health and /ready are exposed over HTTP)",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "interactive_chess_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The expanded and inspected initial candidate pool contains the Chess Game Engine and Chess Agent, but neither exposes a browser chessboard UI; the Game Engine business interface is asynchronous events only and the Agent only returns moves. No selected or shortlisted graph supplies the interactive client.",
+      "justification": "The requested chessboard interaction is user-facing. The inspected Game Engine exposes gameplay only through broker events; its HTTP API contains health/readiness probes and no board interface. A separate user-facing client is therefore needed to render the board, send actions, and display state.",
+      "required_by": [
+        "chess_gameplay"
+      ],
+      "title": "Interactive chessboard client"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "ai_chess_opponent": [],
+    "chess_gameplay": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "interactive_chess_client",
+        "method": "supporting_search",
+        "required_by": [
+          "chess_gameplay"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service"
+        ],
+        "status": "resolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

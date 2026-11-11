@@ -1,0 +1,24 @@
+{
+  "query_file": "/home/acemarco/Projects/DEWC/src/catalogue-service/alternative/benchmark/final/03/query.txt",
+  "base_url": "http://127.0.0.1:8000",
+  "agent_runs_root": "/home/acemarco/Projects/DEWC/src/catalogue-service/alternative/runs",
+  "session_id": "8eecabd5b1c046d2bccb2f0e39bd854f",
+  "outcome": "validated",
+  "phase": "finalized",
+  "error": null,
+  "confirmations": [
+    {
+      "proposal_version": 1,
+      "duration_seconds": 113.99152604400115
+    }
+  ],
+  "timings_seconds": {
+    "proposal": 4.804423248000603,
+    "workflow": 118.79762861800009,
+    "artifact_copy": 0.00045782499910274055,
+    "overall": 118.80181069100036
+  },
+  "started_at_utc": "2026-10-29T09:24:59.285552+00:00",
+  "workflow_finished_at_utc": "2026-10-29T09:26:58.083212+00:00",
+  "artifacts_copied": true
+}

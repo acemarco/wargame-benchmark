@@ -1,0 +1,221 @@
+name: adaptive-wargame
+
+x-python-healthcheck: &python-healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 10
+  start_period: 15s
+
+x-rabbit-dependency: &rabbit-dependency
+  rabbitmq:
+    condition: service_healthy
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: wargame
+      RABBITMQ_DEFAULT_PASS: wargame
+      RABBITMQ_DEFAULT_VHOST: /wargame
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  auth-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: auth
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  history-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: history
+      POSTGRES_USER: history
+      POSTGRES_PASSWORD: history
+    volumes:
+      - history-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U history -d history"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  stats-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: stats
+      POSTGRES_USER: stats
+      POSTGRES_PASSWORD: stats
+    volumes:
+      - stats-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stats -d stats"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  game-engine-redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - game-engine-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  authentication:
+    build: ./services/authentication
+    volumes:
+      - ./services/authentication/config:/app/config:ro
+    secrets:
+      - jwt_hs256_secret
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      auth-db:
+        condition: service_healthy
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8083/ready')"]
+    restart: unless-stopped
+
+  game-history:
+    build: ./services/game-history
+    volumes:
+      - ./services/game-history/config:/app/config:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      history-db:
+        condition: service_healthy
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8084/ready')"]
+    restart: unless-stopped
+
+  game-statistics:
+    build: ./services/game-statistics
+    volumes:
+      - ./services/game-statistics/config:/app/config:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      stats-db:
+        condition: service_healthy
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8085/ready')"]
+    restart: unless-stopped
+
+  game-engine:
+    build: ./services/game-engine
+    volumes:
+      - ./services/game-engine/config:/app/config:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      game-engine-redis:
+        condition: service_healthy
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/ready')"]
+    restart: unless-stopped
+
+  chess-agent:
+    build: ./services/chess-agent
+    volumes:
+      - ./services/chess-agent/config:/app/config:ro
+    depends_on: *rabbit-dependency
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8086/ready')"]
+    restart: unless-stopped
+
+  tictactoe-agent:
+    build: ./services/tictactoe-agent
+    volumes:
+      - ./services/tictactoe-agent/config:/app/config:ro
+    depends_on: *rabbit-dependency
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8087/ready')"]
+    restart: unless-stopped
+
+  gomoku-agent:
+    build: ./services/gomoku-agent
+    volumes:
+      - ./services/gomoku-agent/config:/app/config:ro
+    depends_on: *rabbit-dependency
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/ready')"]
+    restart: unless-stopped
+
+  websocket-service:
+    build: ./services/websocket-service
+    volumes:
+      - ./services/websocket-service/config:/app/config:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      authentication:
+        condition: service_healthy
+      game-engine:
+        condition: service_healthy
+      game-history:
+        condition: service_healthy
+      game-statistics:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    healthcheck:
+      <<: *python-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/ready')"]
+    restart: unless-stopped
+
+  frontend:
+    build: ./services/frontend
+    volumes:
+      - ./services/frontend/config/config.json:/usr/share/nginx/html/config/config.json:ro
+    depends_on:
+      websocket-service:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+secrets:
+  jwt_hs256_secret:
+    file: ./secrets/jwt_hs256_secret.txt
+
+volumes:
+  rabbitmq-data:
+  auth-db-data:
+  history-db-data:
+  stats-db-data:
+  game-engine-data:

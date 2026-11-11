@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wargame.local/schemas/game-history/config.schema.json",
+  "title": "Game History Service Configuration",
+  "description": "Facts-only record of finished and abandoned matches. Serves history queries via pub/sub.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["service", "rabbitmq", "database", "retention", "pagination", "log_level"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional JSON Schema URI for editor tooling; not used for history behavior." },
+    "service": {
+      "type": "object",
+      "description": "HTTP health and readiness listener configuration.",
+      "additionalProperties": false,
+      "required": ["health_port"],
+      "properties": {
+        "health_port": { "type": "integer", "minimum": 1, "maximum": 65535, "default": 8084, "description": "Port on which the service container starts its HTTP health and readiness listener." }
+      }
+    },
+    "rabbitmq": {
+      "type": "object",
+      "description": "Broker connection, event subscriptions, and history-result publishing settings.",
+      "additionalProperties": false,
+      "required": ["url", "exchange", "queue_name", "subscriptions"],
+      "properties": {
+        "url":                  { "type": "string", "pattern": "^amqps?://[^\\s]+$", "description": "AMQP connection URL for match facts, history requests, and results." },
+        "exchange":             { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events", "description": "Durable topic exchange used to receive events and publish history results." },
+        "dead_letter_exchange": { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "wargame.events.dlx", "description": "Exchange to which this service's ingress queue dead-letters messages." },
+        "queue_name":           { "type": "string", "pattern": "^[a-z0-9.\\-]+$", "default": "game-history.ingress", "description": "Name of this service's durable ingress queue." },
+        "prefetch_count":       { "type": "integer", "minimum": 1, "maximum": 1000, "default": 50, "description": "Maximum unacknowledged deliveries allowed on this service's AMQP channel." },
+        "connection_heartbeat_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 30, "description": "AMQP connection heartbeat interval in seconds." },
+        "subscriptions": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "description": "Routing-key patterns this service binds to.",
+          "default": [
+            "game.*.match.started",
+            "game.*.match.finished",
+            "game.*.match.abandoned",
+            "game.*.move.accepted",
+            "history.user.list.requested",
+            "history.match.detail.requested"
+          ],
+          "items": {
+            "enum": [
+              "game.*.match.started",
+              "game.*.match.finished",
+              "game.*.match.abandoned",
+              "game.*.move.accepted",
+              "history.user.list.requested",
+              "history.match.detail.requested"
+            ]
+          }
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "description": "PostgreSQL connection and async connection-pool sizes.",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url":        { "type": "string", "pattern": "^postgresql(\\+[a-z]+)?://[^\\s]+$", "description": "PostgreSQL DSN for match history, moves, participants, and the event outbox." },
+        "pool_min":   { "type": "integer", "minimum": 1, "default": 2, "description": "Minimum number of PostgreSQL connections kept in the async pool." },
+        "pool_max":   { "type": "integer", "minimum": 1, "default": 10, "description": "Maximum number of PostgreSQL connections allowed in the async pool; must be at least pool_min." }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "description": "Controls fallback ingestion of move data from match-finished events.",
+      "additionalProperties": false,
+      "required": ["store_full_move_history"],
+      "properties": {
+        "store_full_move_history": {
+          "type": "boolean",
+          "default": true,
+          "description": "Accepted move events are always persisted. This flag controls whether fallback move_history entries from match-finished events are ingested when an accepted move was not already stored."
+        }
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "description": "Page-size policy for user match-history queries.",
+      "additionalProperties": false,
+      "required": ["default_page_size", "max_page_size"],
+      "properties": {
+        "default_page_size": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "Number of matches per page when a history query omits page_size." },
+        "max_page_size":     { "type": "integer", "minimum": 1, "maximum": 100, "default": 100, "description": "Upper bound on requested matches per page; larger requests are clamped to this value." }
+      }
+    },
+    "log_level": { "enum": ["debug", "info", "warn", "error"], "default": "info", "description": "Minimum severity emitted by the Game History service logger." }
+  }
+}

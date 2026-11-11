@@ -1,0 +1,219 @@
+{
+  "config_attachments": {
+    "component:service:backend:wargaming-authentication-service": [
+      "resource:config:json-schema:wargaming-authentication-configuration"
+    ],
+    "component:service:backend:wargaming-game-engine-service": [
+      "resource:config:json-schema:wargaming-game-engine-configuration"
+    ],
+    "component:service:backend:wargaming-game-statistics-service": [
+      "resource:config:json-schema:wargaming-game-statistics-configuration"
+    ],
+    "component:service:frontend:wargaming-frontend-service": [
+      "resource:config:json-schema:wargaming-frontend-configuration"
+    ],
+    "resource:service:datastore:wargaming-authentication-database": [],
+    "resource:service:datastore:wargaming-game-engine-redis": [],
+    "resource:service:datastore:wargaming-game-statistics-database": [],
+    "resource:service:messagebroker:wargaming-message-broker": [],
+    "resource:service:websocketserver:wargaming-web-socket-server": [
+      "resource:config:json-schema:wargaming-web-socket-server-configuration"
+    ]
+  },
+  "deployment_decisions": {
+    "authentication": {
+      "health_port": 8083,
+      "jwt_secret_container_path": "/run/secrets/jwt_hs256_secret",
+      "secret_host_path": "./secrets/jwt_hs256_secret.txt"
+    },
+    "authentication_database": {
+      "database": "auth",
+      "host": "authentication-database",
+      "port": 5432,
+      "username": "auth"
+    },
+    "compose_service_keys": {
+      "authentication": "authentication",
+      "authentication_database": "authentication-database",
+      "frontend": "frontend",
+      "game_engine": "game-engine",
+      "game_engine_redis": "game-engine-redis",
+      "game_statistics": "game-statistics",
+      "game_statistics_database": "game-statistics-database",
+      "message_broker": "message-broker",
+      "websocket_service": "websocket-service"
+    },
+    "frontend": {
+      "websocket_url": "ws://localhost:8080/ws"
+    },
+    "game_engine": {
+      "casual_elo_updates": false,
+      "enabled_games": [
+        "tictactoe",
+        "gomoku",
+        "chess"
+      ],
+      "online_pvp": true,
+      "ranked": true,
+      "redis_url": "redis://game-engine-redis:6379/0"
+    },
+    "message_broker": {
+      "amqp_url": "amqp://wargame:wargame@message-broker:5672/%2Fwargame",
+      "dead_letter_exchange": "wargame.events.dlx",
+      "exchange": "wargame.events",
+      "service_key": "message-broker",
+      "virtual_host": "/wargame"
+    },
+    "statistics": {
+      "ranked_only": true
+    },
+    "statistics_database": {
+      "database": "stats",
+      "host": "game-statistics-database",
+      "port": 5432,
+      "username": "stats"
+    },
+    "websocket_service": {
+      "bind_host": "0.0.0.0",
+      "client_port": 8080,
+      "features": {
+        "history": false,
+        "leaderboard": false,
+        "local_pvp": false,
+        "local_vs_agent": false,
+        "online_pvp": true,
+        "online_pvp_ranked": true,
+        "statistics": true,
+        "user_login": true
+      },
+      "games_enabled": [
+        "tictactoe",
+        "gomoku",
+        "chess"
+      ],
+      "health_port": 8081,
+      "path": "/ws"
+    }
+  },
+  "external_secret_files": [
+    {
+      "container_path": "/run/secrets/jwt_hs256_secret",
+      "host_path": "./secrets/jwt_hs256_secret.txt",
+      "uri": "resource:secret:bindmount:wargaming-jwt-hs256-secret"
+    }
+  ],
+  "generated_configs": {
+    "resource:config:json-schema:wargaming-authentication-configuration": {
+      "config_uri": "resource:config:json-schema:wargaming-authentication-configuration",
+      "container_path": "/app/config/config.json",
+      "content_hash": "sha256:19a100565a7cf99182757bb1b6ce2cda398409620abda5ae31902134d9cbd034",
+      "file_hash": "sha256:19a100565a7cf99182757bb1b6ce2cda398409620abda5ae31902134d9cbd034",
+      "relative_path": "services/authentication/config/config.json"
+    },
+    "resource:config:json-schema:wargaming-frontend-configuration": {
+      "config_uri": "resource:config:json-schema:wargaming-frontend-configuration",
+      "container_path": "/usr/share/nginx/html/config/config.json",
+      "content_hash": "sha256:3b9f236daeadd44f55d3ebc65ac116894a3beca0c9bf6ccff53d8babdea1063d",
+      "file_hash": "sha256:3b9f236daeadd44f55d3ebc65ac116894a3beca0c9bf6ccff53d8babdea1063d",
+      "relative_path": "services/frontend/config/config.json"
+    },
+    "resource:config:json-schema:wargaming-game-engine-configuration": {
+      "config_uri": "resource:config:json-schema:wargaming-game-engine-configuration",
+      "container_path": "/app/config/config.json",
+      "content_hash": "sha256:5323f25ba02e54e3b9daedd64029f11fba8efcdbe9b7257027a35ae2e0ad7f6b",
+      "file_hash": "sha256:5323f25ba02e54e3b9daedd64029f11fba8efcdbe9b7257027a35ae2e0ad7f6b",
+      "relative_path": "services/game-engine/config/config.json"
+    },
+    "resource:config:json-schema:wargaming-game-statistics-configuration": {
+      "config_uri": "resource:config:json-schema:wargaming-game-statistics-configuration",
+      "container_path": "/app/config/config.json",
+      "content_hash": "sha256:957365f900cf2821499a0498da89db2da097cb8332444874c7a8b8375249555d",
+      "file_hash": "sha256:957365f900cf2821499a0498da89db2da097cb8332444874c7a8b8375249555d",
+      "relative_path": "services/game-statistics/config/config.json"
+    },
+    "resource:config:json-schema:wargaming-web-socket-server-configuration": {
+      "config_uri": "resource:config:json-schema:wargaming-web-socket-server-configuration",
+      "container_path": "/app/config/config.json",
+      "content_hash": "sha256:e5ea6ddd1855d74fde93d7be903a59b2427dcd5149518b6ad44ed2457f12a28b",
+      "file_hash": "sha256:e5ea6ddd1855d74fde93d7be903a59b2427dcd5149518b6ad44ed2457f12a28b",
+      "relative_path": "services/websocket-service/config/config.json"
+    }
+  },
+  "proposal_version": 1,
+  "service_keys": {
+    "component:service:backend:wargaming-authentication-service": "authentication",
+    "component:service:backend:wargaming-game-engine-service": "game-engine",
+    "component:service:backend:wargaming-game-statistics-service": "game-statistics",
+    "component:service:frontend:wargaming-frontend-service": "frontend",
+    "resource:service:datastore:wargaming-authentication-database": "authentication-database",
+    "resource:service:datastore:wargaming-game-engine-redis": "game-engine-redis",
+    "resource:service:datastore:wargaming-game-statistics-database": "game-statistics-database",
+    "resource:service:messagebroker:wargaming-message-broker": "message-broker",
+    "resource:service:websocketserver:wargaming-web-socket-server": "websocket-service"
+  },
+  "session_id": "ab6a75615b854120844dd4746c247a45",
+  "status": "complete",
+  "unresolved_values": [],
+  "validation_diagnostics": {
+    "resource:config:json-schema:wargaming-authentication-configuration": {
+      "content_hash": "sha256:19a100565a7cf99182757bb1b6ce2cda398409620abda5ae31902134d9cbd034",
+      "errors": [],
+      "receipt": {
+        "config_uri": "resource:config:json-schema:wargaming-authentication-configuration",
+        "content_hash": "sha256:19a100565a7cf99182757bb1b6ce2cda398409620abda5ae31902134d9cbd034",
+        "schema_hash": "sha256:eb85f40c1271a95d32d97d9c0d29884f14a29b241da6b7643eff47fb73536fe7",
+        "session_id": "ab6a75615b854120844dd4746c247a45"
+      },
+      "schema_hash": "sha256:eb85f40c1271a95d32d97d9c0d29884f14a29b241da6b7643eff47fb73536fe7",
+      "valid": true
+    },
+    "resource:config:json-schema:wargaming-frontend-configuration": {
+      "content_hash": "sha256:3b9f236daeadd44f55d3ebc65ac116894a3beca0c9bf6ccff53d8babdea1063d",
+      "errors": [],
+      "receipt": {
+        "config_uri": "resource:config:json-schema:wargaming-frontend-configuration",
+        "content_hash": "sha256:3b9f236daeadd44f55d3ebc65ac116894a3beca0c9bf6ccff53d8babdea1063d",
+        "schema_hash": "sha256:66ed48b7d550ead551b3109d2573fa86ad45fa8043083fac7b0e62885ec67e6f",
+        "session_id": "ab6a75615b854120844dd4746c247a45"
+      },
+      "schema_hash": "sha256:66ed48b7d550ead551b3109d2573fa86ad45fa8043083fac7b0e62885ec67e6f",
+      "valid": true
+    },
+    "resource:config:json-schema:wargaming-game-engine-configuration": {
+      "content_hash": "sha256:5323f25ba02e54e3b9daedd64029f11fba8efcdbe9b7257027a35ae2e0ad7f6b",
+      "errors": [],
+      "receipt": {
+        "config_uri": "resource:config:json-schema:wargaming-game-engine-configuration",
+        "content_hash": "sha256:5323f25ba02e54e3b9daedd64029f11fba8efcdbe9b7257027a35ae2e0ad7f6b",
+        "schema_hash": "sha256:d86ba6406ec2ff9e093b1138fe288515793c0f99956a495e7c6489f1427ca043",
+        "session_id": "ab6a75615b854120844dd4746c247a45"
+      },
+      "schema_hash": "sha256:d86ba6406ec2ff9e093b1138fe288515793c0f99956a495e7c6489f1427ca043",
+      "valid": true
+    },
+    "resource:config:json-schema:wargaming-game-statistics-configuration": {
+      "content_hash": "sha256:957365f900cf2821499a0498da89db2da097cb8332444874c7a8b8375249555d",
+      "errors": [],
+      "receipt": {
+        "config_uri": "resource:config:json-schema:wargaming-game-statistics-configuration",
+        "content_hash": "sha256:957365f900cf2821499a0498da89db2da097cb8332444874c7a8b8375249555d",
+        "schema_hash": "sha256:5c6aed0f564b1f2b281614b4125576cf6efd457c89bcfca52daef339fa305bd4",
+        "session_id": "ab6a75615b854120844dd4746c247a45"
+      },
+      "schema_hash": "sha256:5c6aed0f564b1f2b281614b4125576cf6efd457c89bcfca52daef339fa305bd4",
+      "valid": true
+    },
+    "resource:config:json-schema:wargaming-web-socket-server-configuration": {
+      "content_hash": "sha256:e5ea6ddd1855d74fde93d7be903a59b2427dcd5149518b6ad44ed2457f12a28b",
+      "errors": [],
+      "receipt": {
+        "config_uri": "resource:config:json-schema:wargaming-web-socket-server-configuration",
+        "content_hash": "sha256:e5ea6ddd1855d74fde93d7be903a59b2427dcd5149518b6ad44ed2457f12a28b",
+        "schema_hash": "sha256:6d70e0a8168bac2be5dbf09fd6e60d6ae2127d9f9603ce990278f41f91812b4d",
+        "session_id": "ab6a75615b854120844dd4746c247a45"
+      },
+      "schema_hash": "sha256:6d70e0a8168bac2be5dbf09fd6e60d6ae2127d9f9603ce990278f41f91812b4d",
+      "valid": true
+    }
+  }
+}

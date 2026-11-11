@@ -1,0 +1,14 @@
+kind: Resource
+type: Volume
+category: VolumeMount
+
+uri: "resource:volume:volumemount:wargaming-game-engine-redis-data"
+
+metadata:
+  title: Game Engine Redis Data
+  description: >-
+    Persistent Docker volume for Redis data used by the Game Engine, including
+    active match snapshots, matchmaking queues, and request-deduplication state.
+
+name: game-engine-data
+container-path: /data

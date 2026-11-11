@@ -1,0 +1,59 @@
+kind: API
+type: openapi
+
+uri: "api:openapi:wargaming-authentication-openapi-spec"
+
+metadata:
+  title: Wargaming Authentication OpenAPI spec
+  description: >-
+    HTTP contract for Authentication Service liveness and dependency-readiness probes;
+    business operations are asynchronous events.
+
+definition:
+  openapi: 3.1.0
+  info:
+    title: Authentication Service — HTTP Health API
+    version: 1.0.0
+    description: Only health and readiness. All business logic flows via RabbitMQ (see asyncapi.yaml).
+  servers:
+    - url: http://authentication:8083
+  security: []
+  paths:
+    /health:
+      get:
+        summary: Liveness
+        responses:
+          '200':
+            description: Alive
+            content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } }
+    /ready:
+      get:
+        summary: Readiness
+        responses:
+          '200':
+            description: Ready
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } }
+          '503':
+            description: Not ready
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } }
+  components:
+    schemas:
+      Health:
+        type: object
+        required: [status, service, timestamp]
+        properties:
+          status:    { enum: [ok] }
+          service:   { const: "authentication" }
+          timestamp: { type: string, format: date-time }
+      Readiness:
+        type: object
+        required: [status, service, timestamp, checks]
+        properties:
+          status:    { enum: [ready, not_ready] }
+          service:   { const: "authentication" }
+          timestamp: { type: string, format: date-time }
+          checks:
+            type: object
+            properties:
+              rabbitmq: { enum: [ok, down] }
+              database: { enum: [ok, down] }

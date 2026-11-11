@@ -1,0 +1,56 @@
+kind: API
+type: openapi
+
+uri: "api:openapi:wargaming-tictactoe-agent-openapi-spec"
+
+metadata:
+  title: Wargaming TicTacToe Agent OpenAPI spec
+  description: >-
+    HTTP contract for TicTacToe Agent liveness and message-broker readiness probes.
+
+definition:
+  openapi: 3.1.0
+  info:
+    title: TicTacToe Agent Service — HTTP Health API
+    version: 1.0.0
+  servers:
+    - url: http://tictactoe-agent:8087
+  security: []
+  paths:
+    /health:
+      get:
+        summary: Liveness
+        responses:
+          '200':
+            description: Alive
+            content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } }
+    /ready:
+      get:
+        summary: Readiness
+        responses:
+          '200':
+            description: Ready
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } }
+          '503':
+            description: Not ready
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } }
+  components:
+    schemas:
+      Health:
+        type: object
+        required: [status, service, timestamp]
+        properties:
+          status:    { enum: [ok] }
+          service:   { const: "tictactoe-agent" }
+          timestamp: { type: string, format: date-time }
+      Readiness:
+        type: object
+        required: [status, service, timestamp, checks]
+        properties:
+          status:    { enum: [ready, not_ready] }
+          service:   { const: "tictactoe-agent" }
+          timestamp: { type: string, format: date-time }
+          checks:
+            type: object
+            properties:
+              rabbitmq: { enum: [ok, down] }

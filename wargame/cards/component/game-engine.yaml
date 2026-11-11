@@ -1,0 +1,35 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-game-engine-service"
+
+metadata:
+  title: Wargaming Game Engine Service
+  description: >-
+    Authoritative gameplay and matchmaking service for TicTacToe, Chess, and
+    GoMoku. Use this component to create matches, manage online
+    player-versus-player queues, start games, validate and apply moves, enforce
+    turns and game rules, detect wins or draws, and coordinate computer-agent
+    turns. Active match and matchmaking state is held in a low-latency
+    datastore, while lifecycle and move outcomes use asynchronous topic-routed
+    events. HTTP is limited to liveness and readiness probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+  - "resource:service:datastore:wargaming-game-engine-redis"
+
+config:
+  - "resource:config:json-schema:wargaming-game-engine-configuration"
+
+api:
+  - "api:openapi:wargaming-game-engine-openapi-spec"
+  - "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+
+deploy:
+  build: ./services/game-engine
+  port:
+    - host-port: null
+      container-port: 8082
+      description: Internal HTTP port for liveness and readiness probes; gameplay business traffic uses the message broker.
+  environment: null

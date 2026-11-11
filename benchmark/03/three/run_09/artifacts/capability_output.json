@@ -1,0 +1,83 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Allow two people to play TicTacToe on the same machine, taking turns locally.",
+      "id": "local-tictactoe",
+      "title": "Play TicTacToe locally with another person"
+    },
+    {
+      "description": "Allow two people to play GoMoku on the same machine, taking turns locally.",
+      "id": "local-gomoku",
+      "title": "Play GoMoku locally with another person"
+    },
+    {
+      "description": "Allow two people to play Chess on the same machine, taking turns locally.",
+      "id": "local-chess",
+      "title": "Play Chess locally with another person"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Allow two people to play TicTacToe on the same machine, taking turns locally.",
+          "id": "local-tictactoe",
+          "title": "Play TicTacToe locally with another person"
+        },
+        {
+          "description": "Allow two people to play GoMoku on the same machine, taking turns locally.",
+          "id": "local-gomoku",
+          "title": "Play GoMoku locally with another person"
+        },
+        {
+          "description": "Allow two people to play Chess on the same machine, taking turns locally.",
+          "id": "local-chess",
+          "title": "Play Chess locally with another person"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Allow two people to play TicTacToe on the same machine, taking turns locally.",
+          "id": "local-tictactoe",
+          "title": "Play TicTacToe locally with another person"
+        },
+        {
+          "description": "Allow two people to play GoMoku on the same machine, taking turns locally.",
+          "id": "local-gomoku",
+          "title": "Play GoMoku locally with another person"
+        },
+        {
+          "description": "Allow two people to play Chess on the same machine, taking turns locally.",
+          "id": "local-chess",
+          "title": "Play Chess locally with another person"
+        }
+      ],
+      "rationale": "I separated the three requested game behaviors so catalogue coverage and any gaps can be assessed independently; local same-machine, two-player play is included in each."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Allow two people to play TicTacToe on the same machine, taking turns locally.",
+      "id": "local-tictactoe",
+      "title": "Play TicTacToe locally with another person"
+    },
+    {
+      "description": "Allow two people to play GoMoku on the same machine, taking turns locally.",
+      "id": "local-gomoku",
+      "title": "Play GoMoku locally with another person"
+    },
+    {
+      "description": "Allow two people to play Chess on the same machine, taking turns locally.",
+      "id": "local-chess",
+      "title": "Play Chess locally with another person"
+    }
+  ],
+  "session_id": "8eecabd5b1c046d2bccb2f0e39bd854f",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess locally with my friend on the same machine."
+}

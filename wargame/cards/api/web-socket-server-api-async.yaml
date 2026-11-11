@@ -1,0 +1,847 @@
+kind: API
+type: asyncapi
+
+uri: "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+
+metadata:
+  title: Wargaming Web Socket Server AsyncAPI spec
+  description: >-
+    Contract for client WebSocket frames and the gateway event bridge, including
+    features, authentication, gameplay, matchmaking, history, statistics, leaderboards,
+    errors, and timeouts.
+
+definition:
+  asyncapi: 3.0.0
+  info:
+    title: WebSocket Service — Event API
+    version: 1.0.0
+    description: |
+      Single client-facing entry point. Translates between client WebSocket frames and
+      RabbitMQ events on the `wargame.events` topic exchange. Holds the in-memory
+      `request_id -> connection` map that correlates request events to their later
+      result events. Pure pub/sub — no reply queues, no AMQP correlation_id.
+    contact:
+      name: Adaptive Wargame
+    license:
+      name: Internal
+
+  defaultContentType: application/json
+
+  servers:
+    rabbitmq:
+      host: rabbitmq:5672
+      protocol: amqp
+      description: Internal RabbitMQ broker (vhost /wargame).
+      bindings:
+        amqp:
+          virtualHost: /wargame
+    websocket:
+      host: 0.0.0.0:8080
+      protocol: ws
+      description: Public WebSocket endpoint for the Vue frontend.
+
+  channels:
+    ########################################################################
+    # Client-facing WebSocket channel
+    ########################################################################
+    ws.client:
+      address: /ws
+      description: Bidirectional channel with the Vue frontend. All frames carry a `type` discriminator.
+      servers:
+        - $ref: '#/servers/websocket'
+      messages:
+        clientFrame:        { $ref: '#/components/messages/ClientFrame' }
+        serverFrame:        { $ref: '#/components/messages/ServerFrame' }
+        serverFeatures:     { $ref: '#/components/messages/ServerFeaturesFrame' }
+        serverTimeout:      { $ref: '#/components/messages/ServerTimeoutFrame' }
+
+    ########################################################################
+    # Broker channels — PUBLISH (requests originating from a client)
+    ########################################################################
+    broker.auth.login.requested:
+      address: auth.login.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings:
+        amqp:
+          is: routingKey
+          exchange: { name: wargame.events, type: topic, durable: true }
+      messages: { msg: { $ref: '#/components/messages/AuthLoginRequested' } }
+
+    broker.auth.register.requested:
+      address: auth.register.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/AuthRegisterRequested' } }
+
+    broker.auth.token.validate.requested:
+      address: auth.token.validate.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/AuthTokenValidateRequested' } }
+
+    broker.game.match.create.requested:
+      address: game.{gameType}.match.create.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/GameMatchCreateRequested' } }
+
+    broker.game.move.submitted:
+      address: game.{gameType}.move.submitted
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/GameMoveSubmitted' } }
+
+    broker.matchmaking.join:
+      address: matchmaking.{gameType}.queue.join.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchmakingJoinRequested' } }
+
+    broker.matchmaking.leave:
+      address: matchmaking.{gameType}.queue.leave.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/MatchmakingLeaveRequested' } }
+
+    broker.history.user.list.requested:
+      address: history.user.list.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/HistoryUserListRequested' } }
+
+    broker.history.match.detail.requested:
+      address: history.match.detail.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/HistoryMatchDetailRequested' } }
+
+    broker.stats.user.requested:
+      address: stats.user.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/StatsUserRequested' } }
+
+    broker.leaderboard.requested:
+      address: leaderboard.{gameType}.requested
+      parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/LeaderboardRequested' } }
+
+    ########################################################################
+    # Broker channels — SUBSCRIBE (result events + broadcasts to push to clients)
+    ########################################################################
+    broker.auth.login.result:
+      address: auth.login.*
+      description: Binding pattern matching auth.login.succeeded and auth.login.failed.
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages:
+        succeeded: { $ref: '#/components/messages/AuthLoginSucceeded' }
+        failed:    { $ref: '#/components/messages/AuthLoginFailed' }
+
+    broker.auth.register.result:
+      address: auth.register.*
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages:
+        succeeded: { $ref: '#/components/messages/AuthRegisterSucceeded' }
+        failed:    { $ref: '#/components/messages/AuthRegisterFailed' }
+
+    broker.auth.token.validated:
+      address: auth.token.validated
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/AuthTokenValidated' } }
+
+    broker.auth.token.rejected:
+      address: auth.token.rejected
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/AuthTokenRejected' } }
+
+    broker.game.state.updates:
+      address: game.*.state.updated
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/GameStateUpdated' } }
+
+    broker.game.match.lifecycle:
+      address: game.*.match.*
+      description: Binding pattern matching created, started, finished, abandoned.
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages:
+        created:   { $ref: '#/components/messages/GameMatchCreated' }
+        started:   { $ref: '#/components/messages/GameMatchStarted' }
+        finished:  { $ref: '#/components/messages/GameMatchFinished' }
+        abandoned: { $ref: '#/components/messages/GameMatchAbandoned' }
+
+    broker.game.move.result:
+      address: game.*.move.*
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages:
+        accepted: { $ref: '#/components/messages/GameMoveAccepted' }
+        rejected: { $ref: '#/components/messages/GameMoveRejected' }
+
+    broker.matchmaking.result:
+      address: matchmaking.*.*
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages:
+        queued:  { $ref: '#/components/messages/MatchmakingQueued' }
+        matched: { $ref: '#/components/messages/MatchmakingMatched' }
+
+    broker.history.user.list.produced:
+      address: history.user.list.produced
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/HistoryUserListProduced' } }
+
+    broker.history.match.detail.produced:
+      address: history.match.detail.produced
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/HistoryMatchDetailProduced' } }
+
+    broker.stats.user.produced:
+      address: stats.user.produced
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/StatsUserProduced' } }
+
+    broker.leaderboard.produced:
+      address: leaderboard.*.produced
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/LeaderboardProduced' } }
+
+    broker.rating.updated:
+      address: rating.updated
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/RatingUpdated' } }
+
+  operations:
+    # ------------- client WebSocket -------------
+    receiveClientFrame:
+      action: receive
+      channel: { $ref: '#/channels/ws.client' }
+      summary: Receive a UUIDv4-correlated frame from the Vue frontend.
+      description: Matchmaking, history, statistics, and leaderboard frames require a connection authenticated by a prior successful login or token-validation result.
+      messages: [ { $ref: '#/channels/ws.client/messages/clientFrame' } ]
+    sendServerFrame:
+      action: send
+      channel: { $ref: '#/channels/ws.client' }
+      summary: Send a frame to the Vue frontend (result, broadcast, timeout, or feature catalog).
+      messages:
+        - { $ref: '#/channels/ws.client/messages/serverFrame' }
+        - { $ref: '#/channels/ws.client/messages/serverFeatures' }
+        - { $ref: '#/channels/ws.client/messages/serverTimeout' }
+
+    # ------------- broker publish -------------
+    publishAuthLogin:          { action: send, channel: { $ref: '#/channels/broker.auth.login.requested' } }
+    publishAuthRegister:       { action: send, channel: { $ref: '#/channels/broker.auth.register.requested' } }
+    publishAuthTokenValidate:  { action: send, channel: { $ref: '#/channels/broker.auth.token.validate.requested' } }
+    publishMatchCreate:        { action: send, channel: { $ref: '#/channels/broker.game.match.create.requested' } }
+    publishMoveSubmitted:      { action: send, channel: { $ref: '#/channels/broker.game.move.submitted' } }
+    publishMatchmakingJoin:    { action: send, channel: { $ref: '#/channels/broker.matchmaking.join' } }
+    publishMatchmakingLeave:   { action: send, channel: { $ref: '#/channels/broker.matchmaking.leave' } }
+    publishHistoryList:        { action: send, channel: { $ref: '#/channels/broker.history.user.list.requested' } }
+    publishHistoryDetail:      { action: send, channel: { $ref: '#/channels/broker.history.match.detail.requested' } }
+    publishStatsUser:          { action: send, channel: { $ref: '#/channels/broker.stats.user.requested' } }
+    publishLeaderboard:        { action: send, channel: { $ref: '#/channels/broker.leaderboard.requested' } }
+
+    # ------------- broker subscribe -------------
+    consumeAuthLoginResult:    { action: receive, channel: { $ref: '#/channels/broker.auth.login.result' } }
+    consumeAuthRegisterResult: { action: receive, channel: { $ref: '#/channels/broker.auth.register.result' } }
+    consumeAuthTokenValidated: { action: receive, channel: { $ref: '#/channels/broker.auth.token.validated' } }
+    consumeAuthTokenRejected:  { action: receive, channel: { $ref: '#/channels/broker.auth.token.rejected' } }
+    consumeGameState:          { action: receive, channel: { $ref: '#/channels/broker.game.state.updates' } }
+    consumeMatchLifecycle:     { action: receive, channel: { $ref: '#/channels/broker.game.match.lifecycle' } }
+    consumeMoveResult:         { action: receive, channel: { $ref: '#/channels/broker.game.move.result' } }
+    consumeMatchmaking:        { action: receive, channel: { $ref: '#/channels/broker.matchmaking.result' } }
+    consumeHistoryList:        { action: receive, channel: { $ref: '#/channels/broker.history.user.list.produced' } }
+    consumeHistoryDetail:      { action: receive, channel: { $ref: '#/channels/broker.history.match.detail.produced' } }
+    consumeStatsUser:          { action: receive, channel: { $ref: '#/channels/broker.stats.user.produced' } }
+    consumeLeaderboard:        { action: receive, channel: { $ref: '#/channels/broker.leaderboard.produced' } }
+    consumeRatingUpdated:      { action: receive, channel: { $ref: '#/channels/broker.rating.updated' } }
+
+  components:
+    schemas:
+      UUIDv4:
+        type: string
+        format: uuid
+        pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+
+      Envelope:
+        type: object
+        additionalProperties: false
+        description: Envelope published by the gateway after accepting a client frame.
+        required: [schema_version, event_id, event_type, occurred_at, request_id, actor, payload]
+        properties:
+          schema_version: { type: string, const: "1.0.0" }
+          event_id:       { $ref: '#/components/schemas/UUIDv4' }
+          event_type:     { type: string }
+          occurred_at:    { type: string, format: date-time }
+          request_id:     { $ref: '#/components/schemas/UUIDv4' }
+          actor:
+            type: object
+            required: [connection_id]
+            properties:
+              user_id:        { type: string, format: uuid, description: "Present when the connection is authenticated." }
+              connection_id:  { $ref: '#/components/schemas/UUIDv4' }
+          payload: { type: object }
+
+      InboundEnvelope:
+        type: object
+        description: Envelope consumed by the gateway. Producers may omit request_id or set it to null for broadcasts.
+        required: [schema_version, event_id, event_type, occurred_at, payload]
+        properties:
+          schema_version: { type: string, const: "1.0.0" }
+          event_id:       { type: string, format: uuid }
+          event_type:     { type: string }
+          occurred_at:    { type: string, format: date-time }
+          request_id:
+            oneOf:
+              - { $ref: '#/components/schemas/UUIDv4' }
+              - { type: 'null' }
+          actor: { type: object }
+          payload: { type: object }
+
+      GameType: { type: string, enum: [tictactoe, chess, gomoku] }
+      Difficulty: { type: string, enum: [easy, medium, hard, expert] }
+
+      # ------------- Client frames -------------
+      ClientFrameSchema:
+        type: object
+        additionalProperties: false
+        required: [type, request_id]
+        properties:
+          type:
+            enum:
+              - auth.login
+              - auth.register
+              - auth.token.validate
+              - game.match.create
+              - game.move.submit
+              - matchmaking.join
+              - matchmaking.leave
+              - history.list
+              - history.detail
+              - stats.user
+              - leaderboard
+          request_id: { $ref: '#/components/schemas/UUIDv4' }
+          data: { type: object, description: "Type-specific payload." }
+
+      ServerFrameSchema:
+        type: object
+        additionalProperties: false
+        required: [type, data]
+        properties:
+          type: { type: string, description: "Mirrors the originating event_type (e.g. auth.login.succeeded)." }
+          request_id:
+            description: "Normally a UUIDv4 correlation from the broker event; may be omitted or null for uncorrelated events. server.error echoes a malformed client value when request_id validation fails."
+          data: { type: object }
+
+      ServerFeaturesSchema:
+        type: object
+        additionalProperties: false
+        required: [type, data]
+        properties:
+          type: { const: "server.features" }
+          data:
+            type: object
+            additionalProperties: false
+            required: [features, games_enabled, agent_difficulties_enabled]
+            properties:
+              features:
+                type: object
+                required: [local_pvp, local_vs_agent, user_login, online_pvp, online_pvp_ranked, history, statistics, leaderboard]
+                properties:
+                  local_pvp:         { type: boolean }
+                  local_vs_agent:    { type: boolean }
+                  user_login:        { type: boolean }
+                  online_pvp:        { type: boolean, description: "Gateway gate for all matchmaking commands." }
+                  online_pvp_ranked: { type: boolean, description: "Controls ranked mode exposure in the frontend; the gateway does not enforce it against the matchmaking ranked flag." }
+                  history:           { type: boolean }
+                  statistics:        { type: boolean }
+                  leaderboard:       { type: boolean }
+              games_enabled: { type: array, items: { $ref: '#/components/schemas/GameType' } }
+              agent_difficulties_enabled: { type: array, items: { $ref: '#/components/schemas/Difficulty' } }
+
+      ServerTimeoutSchema:
+        type: object
+        additionalProperties: false
+        required: [type, request_id, data]
+        properties:
+          type: { const: "server.timeout" }
+          request_id: { $ref: '#/components/schemas/UUIDv4' }
+          data:
+            type: object
+            required: [original_type, timeout_ms]
+            properties:
+              original_type: { type: string }
+              timeout_ms:    { type: integer }
+              message:       { type: string }
+
+      # ------------- Broker payloads (inlined; no cross-service $ref) -------------
+      AuthLoginRequestPayload:
+        type: object
+        required: [username, password]
+        properties:
+          username: { type: string, minLength: 3, maxLength: 32 }
+          password: { type: string, minLength: 8, maxLength: 128 }
+
+      AuthLoginSuccessPayload:
+        type: object
+        required: [user_id, username, access_token, refresh_token, expires_at]
+        properties:
+          user_id:       { type: string, format: uuid }
+          username:      { type: string }
+          access_token:  { type: string }
+          refresh_token: { type: string }
+          expires_at:    { type: string, format: date-time }
+
+      AuthLoginFailPayload:
+        type: object
+        required: [reason]
+        properties:
+          reason: { enum: [invalid_credentials, user_not_found, rate_limited, internal_error] }
+          message: { type: string }
+
+      AuthRegisterRequestPayload:
+        type: object
+        required: [username, password]
+        properties:
+          username: { type: string, minLength: 3, maxLength: 32, pattern: "^[A-Za-z0-9_]+$" }
+          password: { type: string, minLength: 8, maxLength: 128 }
+          email:    { type: string, format: email }
+
+      AuthRegisterSuccessPayload:
+        type: object
+        required: [user_id, username]
+        properties:
+          user_id:  { type: string, format: uuid }
+          username: { type: string }
+
+      AuthRegisterFailPayload:
+        type: object
+        required: [reason]
+        properties:
+          reason: { enum: [username_taken, invalid_password, invalid_email, rate_limited, internal_error] }
+          message: { type: string }
+
+      AuthTokenValidateRequestPayload:
+        type: object
+        required: [access_token]
+        properties:
+          access_token: { type: string }
+
+      AuthTokenValidatedPayload:
+        type: object
+        required: [user_id, username, expires_at]
+        properties:
+          user_id:    { type: string, format: uuid }
+          username:   { type: string }
+          expires_at: { type: string, format: date-time }
+
+      AuthTokenRejectedPayload:
+        type: object
+        required: [reason]
+        properties:
+          reason: { enum: [expired, malformed, bad_signature, unknown_user] }
+          message: { type: string }
+
+      Requester:
+        type: object
+        required: [kind]
+        properties:
+          kind: { enum: [human, agent] }
+          user_id: { type: string, format: uuid, description: "Client values are removed; the gateway injects this for the authenticated first requester." }
+          display_name: { type: string, description: "Injected on the first requester from the authenticated username when available." }
+          side: { type: string }
+          difficulty: { $ref: '#/components/schemas/Difficulty' }
+
+      GameMatchCreateRequestPayload:
+        type: object
+        required: [game_type, mode]
+        properties:
+          game_type: { $ref: '#/components/schemas/GameType' }
+          mode:
+            enum: [local_pvp, local_vs_agent, online_pvp, online_pvp_ranked]
+          difficulty: { $ref: '#/components/schemas/Difficulty' }
+          board_size: { type: integer, description: "Only used for gomoku; ignored otherwise." }
+          requesters:
+            type: array
+            minItems: 1
+            maxItems: 2
+            items: { $ref: '#/components/schemas/Requester' }
+            description: "The gateway strips every client-supplied user_id, forces the first requester to human, and injects its authenticated user_id/display_name when available. This command itself does not require authentication."
+
+      GameMoveSubmittedPayload:
+        type: object
+        required: [match_id, game_type, move, submitted_by]
+        properties:
+          match_id:  { type: string, format: uuid }
+          game_type: { $ref: '#/components/schemas/GameType' }
+          move:
+            oneOf:
+              - type: object
+                description: TicTacToe / GoMoku
+                required: [row, col]
+                properties:
+                  row: { type: integer, minimum: 0 }
+                  col: { type: integer, minimum: 0 }
+              - type: object
+                description: Chess (UCI)
+                required: [uci]
+                properties:
+                  uci: { type: string, pattern: "^[a-h][1-8][a-h][1-8][qrbn]?$" }
+          submitted_by:
+            type: object
+            required: [kind]
+            properties:
+              kind: { const: human }
+              side: { type: string }
+              user_id: { type: string, format: uuid, description: "Client values are removed; injected only for an authenticated connection." }
+            description: "Gateway-enriched submitter. Move submission does not require authentication."
+
+      MatchmakingJoinPayload:
+        type: object
+        required: [game_type, ranked, user_id]
+        description: "Requires an authenticated connection. Both casual and ranked requests are gated by online_pvp; online_pvp_ranked is not checked against ranked."
+        properties:
+          game_type: { $ref: '#/components/schemas/GameType' }
+          ranked:    { type: boolean }
+          user_id:   { type: string, format: uuid, description: "Injected from the authenticated connection; client values are ignored." }
+          display_name: { type: string, description: "Injected from the authenticated username when available." }
+
+      MatchmakingLeavePayload:
+        type: object
+        required: [game_type, user_id]
+        description: "Requires an authenticated connection and is gated by online_pvp."
+        properties:
+          game_type: { $ref: '#/components/schemas/GameType' }
+          user_id:   { type: string, format: uuid, description: "Injected from the authenticated connection; client values are ignored." }
+
+      HistoryUserListPayload:
+        type: object
+        required: [user_id]
+        description: Requires an authenticated connection.
+        properties:
+          user_id:    { type: string, format: uuid, description: "Injected from the authenticated connection; client values are ignored." }
+          game_type:  { $ref: '#/components/schemas/GameType' }
+          page:       { type: integer, minimum: 1, default: 1 }
+          page_size:  { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+      HistoryMatchDetailPayload:
+        type: object
+        required: [match_id, user_id]
+        description: Requires an authenticated connection.
+        properties:
+          match_id: { type: string, format: uuid }
+          user_id:  { type: string, format: uuid, description: "Injected from the authenticated WebSocket connection." }
+
+      StatsUserPayload:
+        type: object
+        required: [user_id]
+        description: Requires an authenticated connection.
+        properties:
+          user_id:   { type: string, format: uuid, description: "Injected from the authenticated connection; client values are ignored." }
+          game_type: { $ref: '#/components/schemas/GameType' }
+
+      LeaderboardPayload:
+        type: object
+        required: [game_type]
+        description: "Requires an authenticated connection. The gateway currently does not add user_id to this payload."
+        properties:
+          game_type: { $ref: '#/components/schemas/GameType' }
+          top_n:     { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+    messages:
+      ClientFrame:
+        name: ClientFrame
+        title: Client → Server WebSocket frame
+        contentType: application/json
+        payload: { $ref: '#/components/schemas/ClientFrameSchema' }
+
+      ServerFrame:
+        name: ServerFrame
+        title: Server → Client WebSocket frame
+        contentType: application/json
+        payload: { $ref: '#/components/schemas/ServerFrameSchema' }
+
+      ServerFeaturesFrame:
+        name: ServerFeaturesFrame
+        title: Feature catalog pushed on connect
+        contentType: application/json
+        payload: { $ref: '#/components/schemas/ServerFeaturesSchema' }
+
+      ServerTimeoutFrame:
+        name: ServerTimeoutFrame
+        title: Timeout notice for a pending request
+        contentType: application/json
+        payload: { $ref: '#/components/schemas/ServerTimeoutSchema' }
+
+      AuthLoginRequested:
+        name: AuthLoginRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.login.requested" }
+                payload:    { $ref: '#/components/schemas/AuthLoginRequestPayload' }
+
+      AuthLoginSucceeded:
+        name: AuthLoginSucceeded
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/InboundEnvelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.login.succeeded" }
+                payload:    { $ref: '#/components/schemas/AuthLoginSuccessPayload' }
+
+      AuthLoginFailed:
+        name: AuthLoginFailed
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/InboundEnvelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.login.failed" }
+                payload:    { $ref: '#/components/schemas/AuthLoginFailPayload' }
+
+      AuthRegisterRequested:
+        name: AuthRegisterRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.register.requested" }
+                payload:    { $ref: '#/components/schemas/AuthRegisterRequestPayload' }
+
+      AuthRegisterSucceeded:
+        name: AuthRegisterSucceeded
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/InboundEnvelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.register.succeeded" }
+                payload:    { $ref: '#/components/schemas/AuthRegisterSuccessPayload' }
+
+      AuthRegisterFailed:
+        name: AuthRegisterFailed
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/InboundEnvelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.register.failed" }
+                payload:    { $ref: '#/components/schemas/AuthRegisterFailPayload' }
+
+      AuthTokenValidateRequested:
+        name: AuthTokenValidateRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.token.validate.requested" }
+                payload:    { $ref: '#/components/schemas/AuthTokenValidateRequestPayload' }
+
+      AuthTokenValidated:
+        name: AuthTokenValidated
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/InboundEnvelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.token.validated" }
+                payload:    { $ref: '#/components/schemas/AuthTokenValidatedPayload' }
+
+      AuthTokenRejected:
+        name: AuthTokenRejected
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/InboundEnvelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.token.rejected" }
+                payload:    { $ref: '#/components/schemas/AuthTokenRejectedPayload' }
+
+      GameMatchCreateRequested:
+        name: GameMatchCreateRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: "^game\\.(tictactoe|chess|gomoku)\\.match\\.create\\.requested$" }
+                payload:    { $ref: '#/components/schemas/GameMatchCreateRequestPayload' }
+
+      GameMoveSubmitted:
+        name: GameMoveSubmitted
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: "^game\\.(tictactoe|chess|gomoku)\\.move\\.submitted$" }
+                payload:    { $ref: '#/components/schemas/GameMoveSubmittedPayload' }
+
+      GameMatchCreated:
+        name: GameMatchCreated
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      GameMatchStarted:
+        name: GameMatchStarted
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      GameMatchFinished:
+        name: GameMatchFinished
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      GameMatchAbandoned:
+        name: GameMatchAbandoned
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      GameStateUpdated:
+        name: GameStateUpdated
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      GameMoveAccepted:
+        name: GameMoveAccepted
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      GameMoveRejected:
+        name: GameMoveRejected
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI for full schema." }
+
+      MatchmakingJoinRequested:
+        name: MatchmakingJoinRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: "^matchmaking\\.(tictactoe|chess|gomoku)\\.queue\\.join\\.requested$" }
+                payload: { $ref: '#/components/schemas/MatchmakingJoinPayload' }
+
+      MatchmakingLeaveRequested:
+        name: MatchmakingLeaveRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: "^matchmaking\\.(tictactoe|chess|gomoku)\\.queue\\.leave\\.requested$" }
+                payload: { $ref: '#/components/schemas/MatchmakingLeavePayload' }
+
+      MatchmakingQueued:
+        name: MatchmakingQueued
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI." }
+
+      MatchmakingMatched:
+        name: MatchmakingMatched
+        contentType: application/json
+        payload: { type: object, description: "See game-engine AsyncAPI." }
+
+      HistoryUserListRequested:
+        name: HistoryUserListRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "history.user.list.requested" }
+                payload:    { $ref: '#/components/schemas/HistoryUserListPayload' }
+
+      HistoryMatchDetailRequested:
+        name: HistoryMatchDetailRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "history.match.detail.requested" }
+                payload:    { $ref: '#/components/schemas/HistoryMatchDetailPayload' }
+
+      HistoryUserListProduced:
+        name: HistoryUserListProduced
+        contentType: application/json
+        payload: { type: object, description: "See game-history AsyncAPI." }
+
+      HistoryMatchDetailProduced:
+        name: HistoryMatchDetailProduced
+        contentType: application/json
+        payload: { type: object, description: "See game-history AsyncAPI." }
+
+      StatsUserRequested:
+        name: StatsUserRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "stats.user.requested" }
+                payload:    { $ref: '#/components/schemas/StatsUserPayload' }
+
+      LeaderboardRequested:
+        name: LeaderboardRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { type: string, pattern: "^leaderboard\\.(tictactoe|chess|gomoku)\\.requested$" }
+                payload: { $ref: '#/components/schemas/LeaderboardPayload' }
+
+      StatsUserProduced:
+        name: StatsUserProduced
+        contentType: application/json
+        payload: { type: object, description: "See game-statistics AsyncAPI." }
+
+      LeaderboardProduced:
+        name: LeaderboardProduced
+        contentType: application/json
+        payload: { type: object, description: "See game-statistics AsyncAPI." }
+
+      RatingUpdated:
+        name: RatingUpdated
+        contentType: application/json
+        payload: { type: object, description: "See game-statistics AsyncAPI." }

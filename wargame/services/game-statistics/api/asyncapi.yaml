@@ -1,0 +1,261 @@
+asyncapi: 3.0.0
+info:
+  title: Game Statistics Service — Event API
+  version: 1.0.0
+  description: |
+    Derives aggregate statistics and Elo ratings from `game.*.match.finished` facts.
+    Serves `stats.user.requested` and `leaderboard.<gameType>.requested` queries.
+    The leaderboard routing-key game type is authoritative; an optional payload
+    game type must match it. Requested `top_n` is clamped to the configured cap.
+    Publishes `rating.updated` whenever an Elo changes.
+
+defaultContentType: application/json
+
+servers:
+  rabbitmq:
+    host: rabbitmq:5672
+    protocol: amqp
+    description: Internal RabbitMQ broker (vhost /wargame).
+    bindings:
+      amqp:
+        vhost: /wargame
+        bindingVersion: 0.3.0
+
+channels:
+  matchFinished:
+    address: game.{gameType}.match.finished
+    parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/MatchFinished' } }
+
+  statsUserRequested:
+    address: stats.user.requested
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/StatsUserRequested' } }
+
+  leaderboardRequested:
+    address: leaderboard.{gameType}.requested
+    parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/LeaderboardRequested' } }
+
+  statsUserProduced:
+    address: stats.user.produced
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/StatsUserProduced' } }
+
+  leaderboardProduced:
+    address: leaderboard.{gameType}.produced
+    parameters: { gameType: { enum: [tictactoe, chess, gomoku] } }
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/LeaderboardProduced' } }
+
+  ratingUpdated:
+    address: rating.updated
+    servers: [ { $ref: '#/servers/rabbitmq' } ]
+    bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+    messages: { msg: { $ref: '#/components/messages/RatingUpdated' } }
+
+operations:
+  consumeMatchFinished:    { action: receive, channel: { $ref: '#/channels/matchFinished' } }
+  consumeStatsUserReq:     { action: receive, channel: { $ref: '#/channels/statsUserRequested' } }
+  consumeLeaderboardReq:   { action: receive, channel: { $ref: '#/channels/leaderboardRequested' } }
+  publishStatsUser:        { action: send,    channel: { $ref: '#/channels/statsUserProduced' } }
+  publishLeaderboard:      { action: send,    channel: { $ref: '#/channels/leaderboardProduced' } }
+  publishRatingUpdated:    { action: send,    channel: { $ref: '#/channels/ratingUpdated' } }
+
+components:
+  schemas:
+    Envelope:
+      type: object
+      required: [schema_version, event_id, event_type, occurred_at, payload]
+      properties:
+        schema_version: { const: "1.0.0" }
+        event_id:       { type: string, format: uuid }
+        event_type:     { type: string }
+        occurred_at:    { type: string, format: date-time }
+        request_id:     { type: string, format: uuid }
+        actor:
+          type: object
+          properties:
+            user_id:       { type: string }
+            connection_id: { type: string }
+        payload: { type: object }
+
+    GameType: { type: string, enum: [tictactoe, chess, gomoku] }
+    Mode:     { type: string, enum: [local_pvp, local_vs_agent, online_pvp, online_pvp_ranked] }
+    Outcome:  { type: string, enum: [player_1_wins, player_2_wins, draw] }
+
+    Participant:
+      type: object
+      required: [side, kind]
+      properties:
+        side:         { type: string, enum: [player_1, player_2] }
+        kind:         { type: string, enum: [human, agent] }
+        user_id:      { type: string, format: uuid }
+        display_name: { type: string }
+        difficulty:   { type: string, enum: [easy, medium, hard, expert] }
+
+    Move:
+      type: object
+      additionalProperties: true
+      description: Game-specific representation. Chess uses `uci`; grid games use `row` and `col`.
+
+    MatchFinishedPayload:
+      type: object
+      required: [match_id, game_type, result, participants, ranked]
+      properties:
+        match_id:    { type: string, format: uuid }
+        game_type:   { $ref: '#/components/schemas/GameType' }
+        mode:        { $ref: '#/components/schemas/Mode' }
+        finished_at: { type: string, format: date-time }
+        result:
+          type: object
+          required: [outcome]
+          properties:
+            outcome: { $ref: '#/components/schemas/Outcome' }
+            reason:  { type: string }
+        participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+        ranked:       { type: boolean }
+        move_history: { type: array, items: { $ref: '#/components/schemas/Move' } }
+
+    StatsUserRequestPayload:
+      type: object
+      required: [user_id]
+      properties:
+        user_id:   { type: string, format: uuid }
+        game_type: { $ref: '#/components/schemas/GameType' }
+
+    PerGameStats:
+      type: object
+      required: [game_type, games_played, wins, losses, draws, win_rate, current_elo, provisional]
+      properties:
+        game_type:    { $ref: '#/components/schemas/GameType' }
+        games_played: { type: integer, minimum: 0 }
+        wins:         { type: integer, minimum: 0 }
+        losses:       { type: integer, minimum: 0 }
+        draws:        { type: integer, minimum: 0 }
+        win_rate:     { type: number,  minimum: 0, maximum: 1 }
+        current_elo:  { type: integer, minimum: 0 }
+        peak_elo:     { type: integer, minimum: 0 }
+        current_streak:
+          type: object
+          properties:
+            kind:  { enum: [win, loss, draw, none] }
+            count: { type: integer, minimum: 0 }
+        provisional:  { type: boolean }
+
+    StatsUserProducedPayload:
+      type: object
+      required: [user_id, stats]
+      properties:
+        user_id: { type: string, format: uuid }
+        stats:   { type: array, items: { $ref: '#/components/schemas/PerGameStats' } }
+
+    LeaderboardRequestPayload:
+      type: object
+      properties:
+        game_type:
+          allOf: [ { $ref: '#/components/schemas/GameType' } ]
+          description: Optional duplicate of the routing-key game type; when present it must match.
+        top_n:
+          type: integer
+          default: 20
+          description: Values are clamped to at least 1 and at most the configured leaderboard top_n_cached cap.
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, user_id, username, elo, games_played]
+      properties:
+        rank:         { type: integer, minimum: 1 }
+        user_id:      { type: string,  format: uuid }
+        username:     { type: string }
+        elo:          { type: integer, minimum: 0 }
+        games_played: { type: integer, minimum: 0 }
+
+    LeaderboardProducedPayload:
+      type: object
+      required: [game_type, generated_at, entries]
+      properties:
+        game_type:    { $ref: '#/components/schemas/GameType' }
+        generated_at: { type: string, format: date-time }
+        entries:      { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+
+    RatingUpdatedPayload:
+      type: object
+      required: [user_id, game_type, old_rating, new_rating, match_id]
+      properties:
+        user_id:    { type: string, format: uuid }
+        game_type:  { $ref: '#/components/schemas/GameType' }
+        old_rating: { type: integer, minimum: 0 }
+        new_rating: { type: integer, minimum: 0 }
+        delta:      { type: integer }
+        match_id:   { type: string, format: uuid }
+        reason:     { type: string, enum: [match_result, correction] }
+
+  messages:
+    MatchFinished:
+      name: MatchFinished
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { type: string, pattern: '^game\.(tictactoe|chess|gomoku)\.match\.finished$' }
+              payload:    { $ref: '#/components/schemas/MatchFinishedPayload' }
+    StatsUserRequested:
+      name: StatsUserRequested
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { const: "stats.user.requested" }
+              payload:    { $ref: '#/components/schemas/StatsUserRequestPayload' }
+    LeaderboardRequested:
+      name: LeaderboardRequested
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { type: string, pattern: '^leaderboard\.(tictactoe|chess|gomoku)\.requested$' }
+              payload:    { $ref: '#/components/schemas/LeaderboardRequestPayload' }
+    StatsUserProduced:
+      name: StatsUserProduced
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { const: "stats.user.produced" }
+              payload:    { $ref: '#/components/schemas/StatsUserProducedPayload' }
+    LeaderboardProduced:
+      name: LeaderboardProduced
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { type: string, pattern: '^leaderboard\.(tictactoe|chess|gomoku)\.produced$' }
+              payload:    { $ref: '#/components/schemas/LeaderboardProducedPayload' }
+    RatingUpdated:
+      name: RatingUpdated
+      contentType: application/json
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              event_type: { const: "rating.updated" }
+              payload:    { $ref: '#/components/schemas/RatingUpdatedPayload' }

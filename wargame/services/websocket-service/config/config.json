@@ -1,0 +1,33 @@
+{
+  "$schema": "./config.schema.json",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "path": "/ws",
+    "health_port": 8081,
+    "max_connections": 1000
+  },
+  "rabbitmq": {
+    "url": "amqp://wargame:wargame@rabbitmq:5672/%2Fwargame",
+    "exchange": "wargame.events",
+    "dead_letter_exchange": "wargame.events.dlx",
+    "queue_name": "websocket-service.ingress",
+    "prefetch_count": 50,
+    "connection_heartbeat_seconds": 30
+  },
+  "features": {
+    "local_pvp": true,
+    "local_vs_agent": true,
+    "user_login": true,
+    "online_pvp": true,
+    "online_pvp_ranked": true,
+    "history": true,
+    "statistics": true,
+    "leaderboard": true
+  },
+  "games_enabled": ["tictactoe", "chess", "gomoku"],
+  "agent_difficulties_enabled": ["easy", "medium", "hard", "expert"],
+  "pending_request_timeout_ms": 10000,
+  "pending_request_sweeper_interval_ms": 1000,
+  "log_level": "info"
+}

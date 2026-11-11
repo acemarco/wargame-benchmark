@@ -1,0 +1,258 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play GoMoku, Tic-Tac-Toe, and Chess locally with a friend.",
+      "id": "local_multiplayer_games",
+      "title": "Play games locally with another person"
+    },
+    {
+      "description": "Play GoMoku, Tic-Tac-Toe, and Chess against a computer opponent, with different difficulty modes.",
+      "id": "computer_opponents",
+      "title": "Play against computer opponents"
+    },
+    {
+      "description": "Sign up and log in to use the online play features.",
+      "id": "account_access",
+      "title": "Create an account and sign in"
+    },
+    {
+      "description": "Play GoMoku, Tic-Tac-Toe, and Chess online against other players in casual games or ranked games; ranked results affect Elo.",
+      "id": "online_matches",
+      "title": "Play casual and ranked online matches"
+    },
+    {
+      "description": "View personal statistics for each game type, including Elo, win rate, and total wins.",
+      "id": "personal_statistics",
+      "title": "View personal game statistics"
+    },
+    {
+      "description": "View a leaderboard for each game type, based on online players' Elo.",
+      "id": "elo_leaderboards",
+      "title": "View Elo leaderboards"
+    },
+    {
+      "description": "Review games played in the past.",
+      "id": "past_game_review",
+      "title": "Review past games"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play GoMoku, Tic-Tac-Toe, and Chess locally with a friend.",
+          "id": "local_multiplayer_games",
+          "title": "Play games locally with another person"
+        },
+        {
+          "description": "Play GoMoku, Tic-Tac-Toe, and Chess against a computer opponent, with different difficulty modes.",
+          "id": "computer_opponents",
+          "title": "Play against computer opponents"
+        },
+        {
+          "description": "Sign up and log in to use the online play features.",
+          "id": "account_access",
+          "title": "Create an account and sign in"
+        },
+        {
+          "description": "Play GoMoku, Tic-Tac-Toe, and Chess online against other players in casual games or ranked games; ranked results affect Elo.",
+          "id": "online_matches",
+          "title": "Play casual and ranked online matches"
+        },
+        {
+          "description": "View personal statistics for each game type, including Elo, win rate, and total wins.",
+          "id": "personal_statistics",
+          "title": "View personal game statistics"
+        },
+        {
+          "description": "View a leaderboard for each game type, based on online players' Elo.",
+          "id": "elo_leaderboards",
+          "title": "View Elo leaderboards"
+        },
+        {
+          "description": "Review games played in the past.",
+          "id": "past_game_review",
+          "title": "Review past games"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play GoMoku, Tic-Tac-Toe, and Chess locally with a friend.",
+          "id": "local_multiplayer_games",
+          "title": "Play games locally with another person"
+        },
+        {
+          "description": "Play GoMoku, Tic-Tac-Toe, and Chess against a computer opponent, with different difficulty modes.",
+          "id": "computer_opponents",
+          "title": "Play against computer opponents"
+        },
+        {
+          "description": "Sign up and log in to use the online play features.",
+          "id": "account_access",
+          "title": "Create an account and sign in"
+        },
+        {
+          "description": "Play GoMoku, Tic-Tac-Toe, and Chess online against other players in casual games or ranked games; ranked results affect Elo.",
+          "id": "online_matches",
+          "title": "Play casual and ranked online matches"
+        },
+        {
+          "description": "View personal statistics for each game type, including Elo, win rate, and total wins.",
+          "id": "personal_statistics",
+          "title": "View personal game statistics"
+        },
+        {
+          "description": "View a leaderboard for each game type, based on online players' Elo.",
+          "id": "elo_leaderboards",
+          "title": "View Elo leaderboards"
+        },
+        {
+          "description": "Review games played in the past.",
+          "id": "past_game_review",
+          "title": "Review past games"
+        }
+      ],
+      "rationale": "I separated local play, computer opponents, online account access and matches, and the requested statistics, leaderboard, and game-review features so each can be assessed independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play GoMoku, Tic-Tac-Toe, and Chess locally with a friend.",
+      "id": "local_multiplayer_games",
+      "title": "Play games locally with another person"
+    },
+    {
+      "description": "Play GoMoku, Tic-Tac-Toe, and Chess against a computer opponent, with different difficulty modes.",
+      "id": "computer_opponents",
+      "title": "Play against computer opponents"
+    },
+    {
+      "description": "Sign up and log in to use the online play features.",
+      "id": "account_access",
+      "title": "Create an account and sign in"
+    },
+    {
+      "description": "Play GoMoku, Tic-Tac-Toe, and Chess online against other players in casual games or ranked games; ranked results affect Elo.",
+      "id": "online_matches",
+      "title": "Play casual and ranked online matches"
+    },
+    {
+      "description": "View personal statistics for each game type, including Elo, win rate, and total wins.",
+      "id": "personal_statistics",
+      "title": "View personal game statistics"
+    },
+    {
+      "description": "View a leaderboard for each game type, based on online players' Elo.",
+      "id": "elo_leaderboards",
+      "title": "View Elo leaderboards"
+    },
+    {
+      "description": "Review games played in the past.",
+      "id": "past_game_review",
+      "title": "Review past games"
+    }
+  ],
+  "session_id": "e120ca13479d4e55984c84dc4a809ccf",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Analyze Tic-Tac-Toe board state and choose a legal computer-opponent move at the requested difficulty, to complete computer-opponent play for that game.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "components.schemas.AgentMoveRequestedPayload.oneOf; components.schemas.TicTacToeAgentMoveRequestedPayload (game_type=tictactoe, difficulty, board, to_move, move_history)",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "operations.publishAgentMoveReq and channels.agentMoveRequested (agent.{gameType}.move.requested)",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "operations.consumeAgentMoveDecided and channels.agentMoveDecided",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "tictactoe_computer_move_selection",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially inspected shortlist roots are the game engine, frontend, GoMoku agent, statistics, and history. They do not provide Tic-Tac-Toe move selection; the engine coordinates requests but does not itself select computer moves.",
+      "justification": "The engine documents a dedicated Tic-Tac-Toe move request/result workflow for coordinating an agent, but no selected or shortlisted service currently supplies the Tic-Tac-Toe move-selection behavior.",
+      "required_by": [
+        "computer_opponents"
+      ],
+      "title": "Select computer moves for Tic-Tac-Toe"
+    },
+    {
+      "description": "Analyze Chess position and move history and choose a legal computer-opponent move at the requested difficulty, to complete computer-opponent play for Chess.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "components.schemas.AgentMoveRequestedPayload.oneOf; components.schemas.ChessAgentMoveRequestedPayload (game_type=chess, difficulty, position_fen, to_move, move_history)",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "operations.publishAgentMoveReq and channels.agentMoveRequested (agent.{gameType}.move.requested)",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "operations.consumeAgentMoveDecided and channels.agentMoveDecided",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "chess_computer_move_selection",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially inspected shortlist roots are the game engine, frontend, GoMoku agent, statistics, and history. None implements Chess move selection; the engine coordinates agent requests but does not calculate moves.",
+      "justification": "The engine documents a dedicated Chess position-analysis request/result workflow for coordinating a computer agent, but no selected or shortlisted service currently supplies Chess move-selection behavior.",
+      "required_by": [
+        "computer_opponents"
+      ],
+      "title": "Select computer moves for Chess"
+    },
+    {
+      "description": "Create registered player accounts, verify login credentials, issue access tokens, and validate tokens for authenticated online gameplay and player-specific features.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.publishAuthRegister and channels.broker.auth.register.requested; components.schemas.AuthRegisterRequestPayload/AuthRegisterSuccessPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "operations.publishAuthLogin and channels.broker.auth.login.requested; components.schemas.AuthLoginRequestPayload/AuthLoginSuccessPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "operations.publishAuthTokenValidate and channels.broker.auth.token.validate.requested; components.schemas.AuthTokenValidateRequestPayload/AuthTokenValidatedPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "operations.receiveClientFrame description: matchmaking, history, statistics, and leaderboard frames require authentication",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "account_identity_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The initially inspected roots are frontend, engine, GoMoku agent, history, and statistics, with their dependency closures. None is an identity service; the gateway routes authentication but the catalogue documents no authentication provider in that pool.",
+      "justification": "The selected frontend gateway publishes account registration/login/token-validation requests and requires authenticated connections for online matchmaking and user-specific queries. No selected service consumes those authentication requests or supplies identity verification.",
+      "required_by": [
+        "account_access",
+        "online_matches",
+        "personal_statistics",
+        "past_game_review"
+      ],
+      "title": "Authenticate registered player accounts"
+    }
+  ],
+  "user_query": "Give me an application to play GoMoku, TicTacToe and Chess locally with my friend, against a computer opponent with different difficulty modes. I want to have a sign-up/login feature to play online games as well. There should be casual and rank (affect my elo) games. Give me a feature to see my personal game statistics per game type such as my elo, win rate and total win. I want to have a leaderboard per game type based on online players’ elo. I want to have a feature to review my past games as well"
+}

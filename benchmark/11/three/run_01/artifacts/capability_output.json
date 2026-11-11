@@ -1,0 +1,172 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play GoMoku with another person on the same device, taking turns locally.",
+      "id": "local_gomoku",
+      "title": "Local GoMoku play"
+    },
+    {
+      "description": "Play GoMoku games against computer-controlled opponents.",
+      "id": "computer_opponents",
+      "title": "Computer GoMoku opponents"
+    },
+    {
+      "description": "Play GoMoku against other players over the internet.",
+      "id": "online_multiplayer",
+      "title": "Online GoMoku play"
+    },
+    {
+      "description": "Track player game statistics over time to review progress.",
+      "id": "player_statistics",
+      "title": "Player statistics and progress"
+    },
+    {
+      "description": "Review a record of previously played games.",
+      "id": "game_history",
+      "title": "Game history"
+    },
+    {
+      "description": "Maintain and display Elo rankings among online players on a leaderboard.",
+      "id": "elo_leaderboard",
+      "title": "Online Elo leaderboard"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play GoMoku with another person on the same device, taking turns locally.",
+          "id": "local_gomoku",
+          "title": "Local GoMoku play"
+        },
+        {
+          "description": "Play GoMoku games against computer-controlled opponents.",
+          "id": "computer_opponents",
+          "title": "Computer GoMoku opponents"
+        },
+        {
+          "description": "Play GoMoku against other players over the internet.",
+          "id": "online_multiplayer",
+          "title": "Online GoMoku play"
+        },
+        {
+          "description": "Track player game statistics over time to review progress.",
+          "id": "player_statistics",
+          "title": "Player statistics and progress"
+        },
+        {
+          "description": "Review a record of previously played games.",
+          "id": "game_history",
+          "title": "Game history"
+        },
+        {
+          "description": "Maintain and display Elo rankings among online players on a leaderboard.",
+          "id": "elo_leaderboard",
+          "title": "Online Elo leaderboard"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play GoMoku with another person on the same device, taking turns locally.",
+          "id": "local_gomoku",
+          "title": "Local GoMoku play"
+        },
+        {
+          "description": "Play GoMoku games against computer-controlled opponents.",
+          "id": "computer_opponents",
+          "title": "Computer GoMoku opponents"
+        },
+        {
+          "description": "Play GoMoku against other players over the internet.",
+          "id": "online_multiplayer",
+          "title": "Online GoMoku play"
+        },
+        {
+          "description": "Track player game statistics over time to review progress.",
+          "id": "player_statistics",
+          "title": "Player statistics and progress"
+        },
+        {
+          "description": "Review a record of previously played games.",
+          "id": "game_history",
+          "title": "Game history"
+        },
+        {
+          "description": "Maintain and display Elo rankings among online players on a leaderboard.",
+          "id": "elo_leaderboard",
+          "title": "Online Elo leaderboard"
+        }
+      ],
+      "rationale": "Separated the requested ways to play from the requested record-keeping and ranking behaviors."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play GoMoku with another person on the same device, taking turns locally.",
+      "id": "local_gomoku",
+      "title": "Local GoMoku play"
+    },
+    {
+      "description": "Play GoMoku games against computer-controlled opponents.",
+      "id": "computer_opponents",
+      "title": "Computer GoMoku opponents"
+    },
+    {
+      "description": "Play GoMoku against other players over the internet.",
+      "id": "online_multiplayer",
+      "title": "Online GoMoku play"
+    },
+    {
+      "description": "Track player game statistics over time to review progress.",
+      "id": "player_statistics",
+      "title": "Player statistics and progress"
+    },
+    {
+      "description": "Review a record of previously played games.",
+      "id": "game_history",
+      "title": "Game history"
+    },
+    {
+      "description": "Maintain and display Elo rankings among online players on a leaderboard.",
+      "id": "elo_leaderboard",
+      "title": "Online Elo leaderboard"
+    }
+  ],
+  "session_id": "dc8ec392e9ef432fb656935f883c6840",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register and authenticate player accounts, issue and validate login tokens, and associate authenticated player identities with online matchmaking, statistics, history, and leaderboard requests.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "features.user_login; schema allOf constraints require user_login when online_pvp, history, or statistics is enabled",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations publishAuthRegister, publishAuthLogin, publishAuthTokenValidate; receiveClientFrame description states matchmaking/history/statistics/leaderboard require an authenticated connection; AuthLoginRequestPayload and AuthTokenValidateRequestPayload",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "account_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "None of the initially shortlisted and expanded roots implement registration/login/token validation. The gateway API describes publishing auth requests but its closure has no authentication service; this requirement was discovered in inspection.",
+      "justification": "The selected gateway config and documented client operations require authenticated user identities for the requested online modes, player stats, history, and leaderboard. The candidate pool does not yet include an account authentication provider, so this is a technical prerequisite for unchanged requested behavior.",
+      "required_by": [
+        "online_multiplayer",
+        "player_statistics",
+        "game_history",
+        "elo_leaderboard"
+      ],
+      "title": "Player account authentication"
+    }
+  ],
+  "user_query": "Give me an application to play GoMoku locally with my friend, against computer opponents and also online against other players as well. I want to keep track of my game statistics to see my progress. I should be able to check my game history and my elo ranking on a leaderboard among online players as well"
+}

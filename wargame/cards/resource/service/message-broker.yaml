@@ -1,0 +1,45 @@
+kind: Resource
+type: Service
+category: MessageBroker
+
+uri: "resource:service:messagebroker:wargaming-message-broker"
+
+metadata:
+  title: Wargaming Message Broker
+  description: >-
+    RabbitMQ 4.1 message broker providing the asynchronous event backbone for
+    Adaptive Wargame services. Use it for topic-based pub/sub communication for
+    authentication, gameplay, matchmaking, agent decisions, history queries,
+    statistics, and WebSocket request results. Services publish and consume
+    routing keys on the wargame.events exchange in the /wargame virtual host;
+    the broker does not provide business RPC or reply queues. AMQP is exposed on
+    port 5672 and the management interface on port 15672, with durable broker
+    data stored in its volume.
+
+dependency:
+  - "resource:volume:volumemount:wargaming-message-broker-data"
+
+config: null
+
+api: null
+
+deploy:
+  image: rabbitmq
+  tag: 4.1-management-alpine
+  port:
+    - host-port: 5672
+      container-port: 5672
+      description: Published AMQP port used for asynchronous service messaging.
+    - host-port: 15672
+      container-port: 15672
+      description: Published HTTP port for the message broker management interface.
+  environment:
+    - name: RABBITMQ_DEFAULT_USER
+      value: wargame
+      description: Default local-development broker administrator username.
+    - name: RABBITMQ_DEFAULT_PASS
+      value: wargame
+      description: Default local-development broker administrator password.
+    - name: RABBITMQ_DEFAULT_VHOST
+      value: /wargame
+      description: Virtual host used by the original Wargame deployment.

@@ -1,0 +1,89 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a person play a chess game by viewing the board and making moves while the game tracks the position and game progress.",
+      "id": "chess_gameplay",
+      "title": "Play a chess game"
+    },
+    {
+      "description": "Have an automated chess opponent choose and make chess moves in response to the person's moves.",
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a person play a chess game by viewing the board and making moves while the game tracks the position and game progress.",
+          "id": "chess_gameplay",
+          "title": "Play a chess game"
+        },
+        {
+          "description": "Have an automated chess opponent choose and make chess moves in response to the person's moves.",
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a person play a chess game by viewing the board and making moves while the game tracks the position and game progress.",
+          "id": "chess_gameplay",
+          "title": "Play a chess game"
+        },
+        {
+          "description": "Have an automated chess opponent choose and make chess moves in response to the person's moves.",
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent"
+        }
+      ],
+      "rationale": "The request requires both an interactive chess game and an automated opponent. I’ve separated the player-facing game experience from the AI’s move-selection behavior so catalogue coverage can be assessed independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a person play a chess game by viewing the board and making moves while the game tracks the position and game progress.",
+      "id": "chess_gameplay",
+      "title": "Play a chess game"
+    },
+    {
+      "description": "Have an automated chess opponent choose and make chess moves in response to the person's moves.",
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent"
+    }
+  ],
+  "session_id": "2538b49db74f4bd197b702240222da01",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "A graphical browser client that presents a Chess board and lets the player submit moves for the game.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "paths: /health and /ready only",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        },
+        {
+          "location": "operations: consumeMatchCreateRequested, consumeMoveSubmitted, publishStateUpdated",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        }
+      ],
+      "id": "interactive_chess_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "No shortlisted and inspected initial graph provides a player-facing client; the game engine HTTP contract contains health/readiness only and its gameplay contract is broker events.",
+      "justification": "The requested game includes viewing a board and making moves. The selected candidate pool only documents backend event operations and a health-only HTTP API, so a graphical client is not supplied by those inspected graphs.",
+      "required_by": [
+        "chess_gameplay"
+      ],
+      "title": "Interactive chess client"
+    }
+  ],
+  "user_query": "Give me an application to play Chess against an AI opponent"
+}

@@ -1,0 +1,1 @@
+Give me an application to play TicTacToe, GoMoku and Chess online against other players. I want to play both casual games and rank games. Casual games should not affect my elo. Give me a feature to see my personal game statistics per game type such as my elo, win rate and total win/loss/draw

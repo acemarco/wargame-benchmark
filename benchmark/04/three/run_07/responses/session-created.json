@@ -1,0 +1,68 @@
+{
+  "session_id": "76956a1d5e6e40818acfd825977a116c",
+  "user_query": "Give me an application to play Chess against an AI opponent",
+  "phase": "awaiting_capability_confirmation",
+  "revision": 1,
+  "proposed_capabilities": [
+    {
+      "id": "chess-ai-gameplay",
+      "title": "Play chess against an AI opponent",
+      "description": "Let a person play a game of chess against an AI opponent, including making and responding to chess moves."
+    }
+  ],
+  "proposal_version": 1,
+  "confirmation_messages": [],
+  "capability_history": [
+    {
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "id": "chess-ai-gameplay",
+          "title": "Play chess against an AI opponent",
+          "description": "Let a person play a game of chess against an AI opponent, including making and responding to chess moves."
+        }
+      ],
+      "rationale": "The request is for an application to play Chess against an AI; this captures the core user-facing behavior without presuming interface or deployment details.",
+      "confirmation_method": null,
+      "confirmed_capabilities": []
+    }
+  ],
+  "pending_confirmation_message": null,
+  "confirmed_capabilities": [],
+  "supporting_capabilities": {},
+  "supporting_existing_pool": {},
+  "supporting_withdrawals": {},
+  "active_retrieval_ids": [],
+  "supporting_discovery_rounds": 0,
+  "retrieval_rounds": [],
+  "initial_pass_snapshot": null,
+  "candidate_uris": {},
+  "candidate_results": {},
+  "search_queries": {},
+  "search_requested_k": {},
+  "rerank_requested_k": {},
+  "search_results": {},
+  "reranked_capabilities": [],
+  "candidate_expansions": {},
+  "inspected_attachments": {},
+  "selection_report": null,
+  "selection_annotations": [],
+  "selected_components": {},
+  "expansion": null,
+  "service_keys": {},
+  "deployment_decisions": {},
+  "secret_manifests": {},
+  "unresolved_values": [],
+  "validation_diagnostics": {},
+  "outcome": null,
+  "config_manifests": {},
+  "bundle_artifact_hash": null,
+  "final_compose_path": null,
+  "awaiting": {
+    "type": "capability_confirmation",
+    "rationale": "The request is for an application to play Chess against an AI; this captures the core user-facing behavior without presuming interface or deployment details."
+  },
+  "failure": null,
+  "created_at": "2026-10-29T09:44:22.120000",
+  "updated_at": "2026-10-29T09:44:24.626000"
+}

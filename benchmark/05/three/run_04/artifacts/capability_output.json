@@ -1,0 +1,83 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play TicTacToe locally against an AI opponent, with different difficulty modes.",
+      "id": "tictactoe_ai",
+      "title": "Play TicTacToe against an AI"
+    },
+    {
+      "description": "Play Chess locally against an AI opponent, with different difficulty modes.",
+      "id": "chess_ai",
+      "title": "Play Chess against an AI"
+    },
+    {
+      "description": "Play GoMoku locally against an AI opponent, with different difficulty modes.",
+      "id": "gomoku_ai",
+      "title": "Play GoMoku against an AI"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play TicTacToe locally against an AI opponent, with different difficulty modes.",
+          "id": "tictactoe_ai",
+          "title": "Play TicTacToe against an AI"
+        },
+        {
+          "description": "Play Chess locally against an AI opponent, with different difficulty modes.",
+          "id": "chess_ai",
+          "title": "Play Chess against an AI"
+        },
+        {
+          "description": "Play GoMoku locally against an AI opponent, with different difficulty modes.",
+          "id": "gomoku_ai",
+          "title": "Play GoMoku against an AI"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play TicTacToe locally against an AI opponent, with different difficulty modes.",
+          "id": "tictactoe_ai",
+          "title": "Play TicTacToe against an AI"
+        },
+        {
+          "description": "Play Chess locally against an AI opponent, with different difficulty modes.",
+          "id": "chess_ai",
+          "title": "Play Chess against an AI"
+        },
+        {
+          "description": "Play GoMoku locally against an AI opponent, with different difficulty modes.",
+          "id": "gomoku_ai",
+          "title": "Play GoMoku against an AI"
+        }
+      ],
+      "rationale": "The request names three distinct games, each requiring local play against an AI with selectable difficulty modes."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play TicTacToe locally against an AI opponent, with different difficulty modes.",
+      "id": "tictactoe_ai",
+      "title": "Play TicTacToe against an AI"
+    },
+    {
+      "description": "Play Chess locally against an AI opponent, with different difficulty modes.",
+      "id": "chess_ai",
+      "title": "Play Chess against an AI"
+    },
+    {
+      "description": "Play GoMoku locally against an AI opponent, with different difficulty modes.",
+      "id": "gomoku_ai",
+      "title": "Play GoMoku against an AI"
+    }
+  ],
+  "session_id": "993d7edb000f42908a89d5bc93a57305",
+  "status": "confirmed",
+  "supporting_capabilities": [],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent with different difficulty modes"
+}

@@ -1,0 +1,262 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess_multiplayer": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: authoritative Chess rules, turn enforcement, move validation, and online PvP matchmaking",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "operations.consumeMatchmakingJoin, consumeMoveSubmitted, publishMatchmakingMatched, publishMoveAccepted, publishMoveRejected, publishStateUpdated; schemas.GameType, Mode, Move (Chess UCI)",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.chess: enabled and allow_online_pvp",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: browser client, online matchmaking, and move submission for Chess",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.publishMatchmakingJoin, publishMoveSubmitted, consumeMatchmaking, consumeGameState; schemas.GameType and GameMoveSubmittedPayload (Chess UCI)",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises local PvP, computer-opponent play, account features, history, statistics, and leaderboards; these are beyond the confirmed capability and will not be enabled unless required."
+        ],
+        "justification": "The Game Engine provides authoritative Chess match rules, move validation, turn enforcement, and online PvP matchmaking; its documented Chess move representation is UCI. The selected browser frontend and required WebSocket gateway provide the client and corresponding game/matchmaking operations. This is full provider coverage before integration, not a claim of tested interoperability.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      },
+      "gomoku_multiplayer": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: authoritative GoMoku rules, turn enforcement, move validation, and online PvP matchmaking",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "operations.consumeMatchmakingJoin, consumeMoveSubmitted, publishMatchmakingMatched, publishMoveAccepted, publishMoveRejected, publishStateUpdated; schemas.GameType, Mode, Move",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.gomoku: enabled, board_size, and allow_online_pvp",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: browser client, online matchmaking, and move submission for GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.publishMatchmakingJoin, publishMoveSubmitted, consumeMatchmaking, consumeGameState; schemas.GameType and GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises local PvP, computer-opponent play, account features, history, statistics, and leaderboards; these are beyond the confirmed capability and will not be enabled unless required."
+        ],
+        "justification": "The Game Engine explicitly provides authoritative GoMoku gameplay, turn/rule enforcement, and online PvP matchmaking for the documented game type; the browser frontend and required WebSocket gateway supply the client and associated routes. This is full underlying provider coverage before integration, with interoperability gaps separately recorded.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      },
+      "tictactoe_multiplayer": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: authoritative TicTacToe rules, turn enforcement, move validation, online PvP matchmaking",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "operations.consumeMatchmakingJoin, consumeMoveSubmitted, publishMatchmakingMatched, publishMoveAccepted, publishMoveRejected, publishStateUpdated; schemas.GameType, Mode, Move",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "properties.games.tictactoe: enabled and allow_online_pvp",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "metadata.description: browser client, online matchmaking, and move submission for TicTacToe",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.publishMatchmakingJoin, publishMoveSubmitted, consumeMatchmaking, consumeGameState; schemas.MatchmakingJoinPayload and GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The frontend also advertises local PvP, computer-opponent play, account features, history, statistics, and leaderboards; these are beyond the confirmed capability and will not be enabled unless required."
+        ],
+        "justification": "The Game Engine explicitly provides authoritative TicTacToe play, validates/applies moves, enforces turns/rules, and supports online player-versus-player matchmaking. The selected browser frontend and its required WebSocket gateway provide the interactive client and documented matchmaking/move event routes. This is full underlying provider coverage (capability_before_integration); it does not assert that the cross-service flows have been run or verified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:frontend:wargaming-frontend-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Selected client/gateway path: component:service:frontend:wargaming-frontend-service -> resource:service:websocketserver:wargaming-web-socket-server via resource:config:json-schema:wargaming-frontend-configuration (websocket_url) and WebSocket AsyncAPI channel ws.client (/ws); configure the browser URL to the published gateway endpoint. Client, gateway, and broker must be wired consistently; no runtime test has been performed.",
+      "Gateway-to-game-engine event path: api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations.publishMatchmakingJoin/publishMoveSubmitted and channels matchmaking.{gameType}.queue.join.requested and game.{gameType}.move.submitted align in name and payload intent with api:asyncapi:wargaming-game-engine-asyncapi-spec operations.consumeMMJoin/consumeMoveSubmitted. Engine result events are consumed by the gateway on broad patterns. Verify routing-key binding, payload handling, and request_id preservation end to end; the documents establish schemas/routes but not an executed exchange binding or successful runtime correlation.",
+      "Online move authorization is uncertain: the WebSocket AsyncAPI components.schemas.GameMoveSubmittedPayload says move submission does not require authentication and only injects user_id for an authenticated connection; the engine AsyncAPI components.schemas.MoveSubmittedPayload allows submitted_by.user_id and side but does not document participant-ownership enforcement. Confirm online moves are bound to the authenticated match participant and assigned side; an adapter/config-only fix is not established and service changes may be necessary.",
+      "Authentication event flow: api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations.publishAuthLogin/publishAuthRegister/publishAuthTokenValidate and result consumers are name/payload-compatible with api:asyncapi:wargaming-authentication-asyncapi-spec operations.consumeLogin/consumeRegister/consumeTokenValidate and result publishers. Verify per-connection request_id correlation and that authentication results are delivered to the intended client; schemas alone do not prove runtime routing/correlation.",
+      "Authentication token confidentiality: api:asyncapi:wargaming-authentication-asyncapi-spec components.schemas.LoginSuccessPayload notes the JWT is broadcast on the exchange (security note ADR-018), while the WebSocket gateway uses authentication results to authenticate a connection. Restricting token exposure to the intended gateway/client is required; broker topic subscription/wiring as documented does not itself establish confidentiality, and service/broker changes may be necessary.",
+      "Service ordering/readiness is not verified. The selected services share RabbitMQ, but only declared direct dependencies are encoded in Compose; Compose startup ordering does not ensure broker readiness, authentication readiness, or gameplay integration readiness."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-game-statistics-service — optional ratings, aggregates, and leaderboards; not required to play casual online games.",
+      "component:service:backend:wargaming-tictactoe-agent-service — computer-opponent move oracle; the request is to play human opponents.",
+      "component:service:backend:wargaming-gomoku-agent-service — computer-opponent move oracle; the request is to play human opponents.",
+      "component:service:backend:wargaming-chess-agent-service — computer-opponent move oracle; the request is to play human opponents.",
+      "component:service:backend:wargaming-authentication-service was not part of the initial user-capability pool; selected as a supporting provider because the gateway requires authenticated matchmaking. Its dependency closure is included once. The engine, frontend, and authentication service each share the same broker dependency."
+    ],
+    "supporting_capabilities": {
+      "online_player_authentication": {
+        "applicability": "applicable",
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: registration, login, password verification, JWT issuance, and token validation",
+            "uri": "component:service:backend:wargaming-authentication-service"
+          },
+          {
+            "location": "operations.consumeLogin, consumeRegister, consumeTokenValidate, publishLoginOk, publishLoginFail, publishRegisterOk, publishRegisterFail, publishTokenOk, publishTokenFail; matching auth.*.requested and auth.*.succeeded/failed/validated/rejected event names",
+            "uri": "api:asyncapi:wargaming-authentication-asyncapi-spec"
+          },
+          {
+            "location": "operations.publishAuthLogin, publishAuthRegister, publishAuthTokenValidate; schemas.AuthLoginRequestPayload, AuthRegisterRequestPayload, AuthTokenValidateRequestPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "properties.jwt.secret_file; JWT HS256 and auth database settings",
+            "uri": "resource:config:json-schema:wargaming-authentication-configuration"
+          }
+        ],
+        "extra_features": [],
+        "justification": "The newly searched and inspected Authentication Service documents account registration, login/password verification, JWT issuance, and token validation through the same event names and compatible request/result payload shapes used by the gateway. It supplies the prerequisite provider; runtime interoperability and secure token delivery remain separate integration questions.",
+        "missing_behavior": [],
+        "not_applicable_reason": null,
+        "providing_service_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ]
+      }
+    }
+  },
+  "session_id": "80a106aab79b40f1bae49c03759a63b4",
+  "status": "complete",
+  "supporting_requirements": [
+    {
+      "description": "Register or authenticate player accounts and validate player identity so the WebSocket gateway can establish an authenticated connection required to join or leave online matchmaking queues.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.publishAuthLogin, operations.publishAuthRegister, operations.publishAuthTokenValidate; components.schemas.MatchmakingJoinPayload description states matchmaking requires an authenticated connection",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf[0]: online_pvp requires user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "online_player_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial pool includes gateway-side login/register/token-validation event operations, but no shortlisted service provides account verification or token validation. Thus gateway requests have no evidenced authentication provider in the initial pool.",
+      "justification": "The selected gateway's documented online matchmaking requires an authenticated connection, and its configuration requires user_login whenever online_pvp is enabled. Authentication is an independently provided business behavior needed to enable the unchanged online-player requirement; it is not yet supplied by any shortlisted graph.",
+      "required_by": [
+        "tictactoe_multiplayer",
+        "chess_multiplayer",
+        "gomoku_multiplayer"
+      ],
+      "title": "Authenticate players for online matchmaking"
+    }
+  ],
+  "supporting_resolution_summary": {
+    "chess_multiplayer": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "online_player_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_multiplayer",
+          "chess_multiplayer",
+          "gomoku_multiplayer"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "gomoku_multiplayer": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "online_player_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_multiplayer",
+          "chess_multiplayer",
+          "gomoku_multiplayer"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ],
+    "tictactoe_multiplayer": [
+      {
+        "discovery_round": 1,
+        "follow_up_report": "supporting_retrieval_output.json",
+        "id": "online_player_authentication",
+        "method": "supporting_search",
+        "required_by": [
+          "tictactoe_multiplayer",
+          "chess_multiplayer",
+          "gomoku_multiplayer"
+        ],
+        "selected_root_uris": [
+          "component:service:backend:wargaming-authentication-service"
+        ],
+        "status": "resolved"
+      }
+    ]
+  },
+  "withdrawn_prerequisites": {}
+}

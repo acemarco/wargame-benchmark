@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: WebSocket Service — HTTP Health API
+  version: 1.0.0
+  description: |
+    Only health and readiness endpoints are exposed over HTTP.
+    All business logic uses the WebSocket + RabbitMQ event bus — see asyncapi.yaml.
+servers:
+  - url: http://localhost:8081
+    description: Local health endpoint.
+security: []
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      description: Returns 200 while the process is alive.
+      responses:
+        '200':
+          description: Alive
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /ready:
+    get:
+      summary: Readiness probe
+      description: |
+        Returns 200 only when the AMQP connection, channel, and exchange are ready.
+        `websocket_listener` is reported as `ok` by the implementation but is not
+        independently probed by this endpoint.
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+        '503':
+          description: Not ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, service, timestamp]
+      properties:
+        status:    { type: string, enum: [ok] }
+        service:   { type: string, const: "websocket-service" }
+        timestamp: { type: string, format: date-time }
+    Readiness:
+      type: object
+      required: [status, service, timestamp, checks]
+      properties:
+        status:    { type: string, enum: [ready, not_ready] }
+        service:   { type: string, const: "websocket-service" }
+        timestamp: { type: string, format: date-time }
+        checks:
+          type: object
+          additionalProperties: false
+          required: [rabbitmq, websocket_listener]
+          properties:
+            rabbitmq:         { type: string, enum: [ok, down] }
+            websocket_listener:
+              type: string
+              const: ok
+              description: Reported as ok without an independent listener check.

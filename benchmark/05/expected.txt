@@ -1,0 +1,8 @@
+game-engine-redis
+message-broker
+game-engine
+gomoku-agent
+tictactoe-agent
+websocket-service
+chess-agent
+frontend

@@ -1,0 +1,14 @@
+kind: Resource
+type: Volume
+category: VolumeMount
+
+uri: "resource:volume:volumemount:wargaming-game-statistics-database-data"
+
+metadata:
+  title: Wargaming Game Statistics Database Data
+  description: >-
+    Persistent Docker volume mounted at the database data directory for player
+    aggregates, ratings, processed matches, and statistics-service outbox state.
+
+name: stats-db-data
+container-path: /var/lib/postgresql/data

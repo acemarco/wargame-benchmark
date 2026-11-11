@@ -1,0 +1,12 @@
+{
+  "$schema": "../../config/config.schema.json",
+  "websocket_url": "ws://localhost:8080/ws",
+  "app_title": "Adaptive Wargame",
+  "feature_flags_source": "websocket",
+  "reconnect": {
+    "enabled": true,
+    "initial_backoff_ms": 500,
+    "max_backoff_ms": 15000,
+    "max_attempts": 20
+  }
+}

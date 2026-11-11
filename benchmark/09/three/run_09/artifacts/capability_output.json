@@ -1,0 +1,111 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play TicTacToe games online against other human players.",
+      "id": "tictactoe_online",
+      "title": "Play TicTacToe online"
+    },
+    {
+      "description": "Play Chess games online against other human players.",
+      "id": "chess_online",
+      "title": "Play Chess online"
+    },
+    {
+      "description": "Play GoMoku games online against other human players.",
+      "id": "gomoku_online",
+      "title": "Play GoMoku online"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play TicTacToe games online against other human players.",
+          "id": "tictactoe_online",
+          "title": "Play TicTacToe online"
+        },
+        {
+          "description": "Play Chess games online against other human players.",
+          "id": "chess_online",
+          "title": "Play Chess online"
+        },
+        {
+          "description": "Play GoMoku games online against other human players.",
+          "id": "gomoku_online",
+          "title": "Play GoMoku online"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play TicTacToe games online against other human players.",
+          "id": "tictactoe_online",
+          "title": "Play TicTacToe online"
+        },
+        {
+          "description": "Play Chess games online against other human players.",
+          "id": "chess_online",
+          "title": "Play Chess online"
+        },
+        {
+          "description": "Play GoMoku games online against other human players.",
+          "id": "gomoku_online",
+          "title": "Play GoMoku online"
+        }
+      ],
+      "rationale": "The request names three distinct games and requires online play against other people, so each capability captures the requested game behavior and multiplayer context without adding optional features."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play TicTacToe games online against other human players.",
+      "id": "tictactoe_online",
+      "title": "Play TicTacToe online"
+    },
+    {
+      "description": "Play Chess games online against other human players.",
+      "id": "chess_online",
+      "title": "Play Chess online"
+    },
+    {
+      "description": "Play GoMoku games online against other human players.",
+      "id": "gomoku_online",
+      "title": "Play GoMoku online"
+    }
+  ],
+  "session_id": "729837d28e0d4dd1aa5b07240521abf7",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register or log in human players and establish authenticated player identities required by the online matchmaking gateway.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "allOf rule 'online_pvp requires user_login'; features.online_pvp requires features.user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        },
+        {
+          "location": "operations publishAuthLogin/publishAuthRegister and consumeAuthLoginResult; ClientFrame auth.login/auth.register; MatchmakingJoinPayload requires authenticated connection",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        }
+      ],
+      "id": "player_authentication",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected, shortlisted candidate graphs are game engine, frontend/gateway, two game agents, and statistics. None provides account registration, login, or token authentication; the only authentication evidence in the initial retrieval summary was an uninspected, non-shortlisted search result, which is not an inspected provider in the initial pool.",
+      "justification": "The selected web gateway's schema requires user_login to enable online_pvp, and its API states matchmaking requires an authenticated connection. Authentication is therefore necessary for the requested online player-versus-player mode, not an optional add-on.",
+      "required_by": [
+        "tictactoe_online",
+        "chess_online",
+        "gomoku_online"
+      ],
+      "title": "Authenticate players for online matchmaking"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, Chess and GoMoku online against other players."
+}

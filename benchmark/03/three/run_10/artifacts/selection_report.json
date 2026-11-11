@@ -1,0 +1,143 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: interactive game client for Chess; local player-versus-player games",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "metadata.description: validates/applies moves, enforces turns and game rules, detects wins or draws for Chess",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "properties.games.chess: enabled permits baseline local_pvp; fixed board_size 8; local PvP requires no additional game-mode flag",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "components.schemas.Mode; components.schemas.Move Chess (UCI) branch; components.schemas.MatchFinishedPayload.result.reason includes checkmate/stalemate",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "components.schemas.GameMatchCreateRequestPayload; components.schemas.GameMoveSubmittedPayload Chess (UCI) branch",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The Game Engine also documents online matchmaking and computer-agent coordination; these are not enabled for the requested local two-human mode."
+        ],
+        "justification": "The selected frontend documents Chess and local player-versus-player play, while the selected Game Engine documents authoritative Chess rule enforcement and outcome detection. Its configuration enables baseline local_pvp with the fixed 8-by-8 board, and its event contract includes Chess UCI moves and match outcomes. Coverage is assessed as provider availability before integration, not verified combined operation.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "gomoku": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: interactive browser game client; local player-versus-player games for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "metadata.description: validates/applies moves, enforces turns and game rules, detects wins or draws for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "properties.games.gomoku: enabled permits baseline local_pvp; board_size is 15 or 19; local PvP requires no additional game-mode flag",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "components.schemas.Mode; channels.matchCreateRequested; components.schemas.GomokuAgentMoveRequestedPayload.board_size; components.schemas.MatchFinishedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "components.schemas.GameMatchCreateRequestPayload; components.schemas.GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The Game Engine also documents online matchmaking and computer-agent coordination; these are not enabled for the requested local two-human mode."
+        ],
+        "justification": "The selected frontend documents local player-versus-player games, and the selected Game Engine documents authoritative GoMoku rules, turn enforcement, move validation, and win/draw detection. The engine contract accepts gomoku and local_pvp; its configuration permits a 15- or 19-square board. Coverage is assessed as provider availability before integration, not verified combined operation.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      },
+      "tictactoe": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: interactive browser game client; local player-versus-player games for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "metadata.description: validates/applies moves, enforces turns and game rules, detects wins or draws for TicTacToe, Chess, and GoMoku",
+            "uri": "component:service:backend:wargaming-game-engine-service"
+          },
+          {
+            "location": "properties.games.tictactoe: enabled permits baseline local_pvp; fixed board_size 3; local PvP requires no additional game-mode flag",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "components.schemas.Mode; channels.matchCreateRequested; components.schemas.Move; components.schemas.MoveAcceptedPayload; components.schemas.MatchFinishedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "components.schemas.GameMatchCreateRequestPayload; components.schemas.GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          }
+        ],
+        "extra_features": [
+          "The Game Engine also documents online matchmaking and computer-agent coordination; these are not enabled for the requested local two-human mode."
+        ],
+        "justification": "The selected frontend documents local player-versus-player games, and the selected Game Engine documents authoritative TicTacToe rules, turn enforcement, move validation, and win/draw detection. The inspected contracts include local_pvp match creation and TicTacToe move/outcome event shapes. Coverage is assessed as provider availability before integration; it does not claim the assembled services have been runtime-tested together.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is skipped and has not been runtime-tested. The selected Wargaming Frontend (component:service:frontend:wargaming-frontend-service) uses Wargaming Web Socket Server (resource:service:websocketserver:wargaming-web-socket-server) via api:asyncapi:wargaming-web-socket-server-asyncapi-spec operations receiveClientFrame/publishMatchCreate/publishMoveSubmitted and channels ws.client, broker.game.match.create.requested, and broker.game.move.submitted. The gateway then publishes events on the broker to Wargaming Game Engine (component:service:backend:wargaming-game-engine-service), whose api:asyncapi:wargaming-game-engine-asyncapi-spec operations consumeMatchCreateRequested/consumeMoveSubmitted use channels matchCreateRequested and moveSubmitted. Both contracts document the same game identifiers (tictactoe, gomoku, chess), local_pvp mode, and move representations (grid row/column; Chess UCI), and the gateway contract documents its role translating client frames to broker events. The needed work is to verify the runtime event/envelope and request_id mapping, ensure both services' RabbitMQ URLs/exchange/vhost agree, and verify the gateway routes engine lifecycle/move/state results back to the frontend. Client frames require UUIDv4 request_id, whereas the engine event envelope has a required event_id/event_type/occurred_at/payload and optional request_id; the gateway is documented as correlating frames and translating to events, but exact runtime compatibility is unverified. Local same-screen two-human interaction is described by the frontend and local_pvp contract, but actual UI handoff/board update behavior has not been tested. Do not infer a working application from the contract match or Compose validity; service-level changes may be needed if the implementation's mapping differs."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "component:service:backend:wargaming-tictactoe-agent-service — computer-opponent/move-selection behavior is not needed for two humans playing locally.",
+      "component:service:backend:wargaming-gomoku-agent-service — computer-opponent/move-selection behavior is not needed for two humans playing locally.",
+      "The Chess agent candidate was not selected; computer-opponent behavior is outside the request."
+    ],
+    "supporting_capabilities": {}
+  },
+  "session_id": "e02f46aaead941d7bf5d4bb0537b6edf",
+  "status": "complete",
+  "supporting_requirements": [],
+  "supporting_resolution_summary": {
+    "chess": [],
+    "gomoku": [],
+    "tictactoe": []
+  },
+  "withdrawn_prerequisites": {}
+}

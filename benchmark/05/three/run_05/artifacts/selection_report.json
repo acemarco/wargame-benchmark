@@ -1,0 +1,168 @@
+{
+  "additional_gaps": [],
+  "existing_pool_resolutions": {},
+  "proposal_version": 1,
+  "selection_report": {
+    "capabilities": {
+      "chess_ai": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser client supports local computer-opponent games",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; GameMatchCreateRequestPayload and GameMoveSubmittedPayload",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishAgentMoveReq; ChessAgentMoveRequestedPayload and AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMoveRequested and publishMoveDecided; MoveRequestedPayload (FEN/UCI history) and MoveDecidedPayload (UCI move)",
+            "uri": "api:asyncapi:wargaming-chess-agent-asyncapi-spec"
+          },
+          {
+            "location": "games.chess.allow_agent_opponent",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "features.local_vs_agent and games_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          }
+        ],
+        "extra_features": [
+          "The engine also documents online matchmaking; the frontend also describes account-related and competitive features, which are outside the local-only request."
+        ],
+        "justification": "The frontend supplies the local game client, the game engine supplies Chess rules and agent-match coordination, and the Chess agent selects legal moves with configurable easy, medium, hard, and expert profiles. The inspected event contracts specify FEN input and UCI output, and the engine's Chess agent payload uses those representations. Full identifies providers, not verified end-to-end runtime operation.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-chess-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-chess-agent-service"
+        ]
+      },
+      "gomoku_ai": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser client supports local computer-opponent games",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; GameMatchCreateRequestPayload mode=local_vs_agent",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.publishAgentMoveReq; GomokuAgentMoveRequestedPayload and AgentMoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMoveRequested and publishMoveDecided; MoveRequestedPayload and MoveDecidedPayload; board sizes 15 or 19",
+            "uri": "api:asyncapi:wargaming-gomoku-agent-asyncapi-spec"
+          },
+          {
+            "location": "games.gomoku.allow_agent_opponent and games.gomoku.board_size",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "agent.supported_board_sizes and difficulties",
+            "uri": "resource:config:json-schema:wargaming-gomoku-agent-configuration"
+          }
+        ],
+        "extra_features": [
+          "The engine and frontend also describe online matchmaking and other non-requested features; these will not be enabled."
+        ],
+        "justification": "The frontend supports local computer-opponent play, the engine documents GoMoku rule enforcement and agent coordination, and the GoMoku agent provides legal move selection across supported board sizes with multiple difficulty strategies. The inspected contracts document matching 15/19 board-size restrictions and coordinate moves. Full identifies providers only; integration remains unverified.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-gomoku-agent-service"
+        ]
+      },
+      "tictactoe_ai": {
+        "coverage": "full",
+        "evidence": [
+          {
+            "location": "metadata.description: browser client supports local computer-opponent games",
+            "uri": "component:service:frontend:wargaming-frontend-service"
+          },
+          {
+            "location": "operations.receiveClientFrame; channels broker.game.match.create.requested and broker.game.move.submitted; GameMatchCreateRequestPayload mode=local_vs_agent",
+            "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMatchCreateRequested, consumeMoveSubmitted, publishAgentMoveReq; schemas MatchCreateRequestedPayload and AgentMoveRequestedPayload (TicTacToeAgentMoveRequestedPayload)",
+            "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+          },
+          {
+            "location": "operations.consumeMoveRequested and publishMoveDecided; MoveRequestedPayload and MoveDecidedPayload",
+            "uri": "api:asyncapi:wargaming-tictactoe-agent-asyncapi-spec"
+          },
+          {
+            "location": "games.tictactoe.allow_agent_opponent",
+            "uri": "resource:config:json-schema:wargaming-game-engine-configuration"
+          },
+          {
+            "location": "features.local_vs_agent and games_enabled",
+            "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+          }
+        ],
+        "extra_features": [
+          "The frontend also describes local human-vs-human play, account features, online matchmaking, history, statistics, and leaderboards; these are not being enabled for this local-only deployment."
+        ],
+        "justification": "The selected frontend provides the local interactive client, the game engine provides TicTacToe rules and local-vs-agent match coordination, and the TicTacToe agent provides legal move selection with difficulty profiles. The inspected event contracts document the corresponding request/decision operations and compatible game and move representations. Full means the documented providers are present; it does not certify that the combined application has been run or integrated.",
+        "missing_behavior": [],
+        "providing_service_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "resource:service:websocketserver:wargaming-web-socket-server",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-tictactoe-agent-service"
+        ],
+        "selected_root_uris": [
+          "component:service:frontend:wargaming-frontend-service",
+          "component:service:backend:wargaming-game-engine-service",
+          "component:service:backend:wargaming-tictactoe-agent-service"
+        ]
+      }
+    },
+    "coverage_basis": "capability_before_integration",
+    "integration_gaps": [
+      "Integration is deferred and skipped; selection identifies documented providers but does not establish that the set works as a combined application.",
+      "For each local game, wire the browser client to resource:service:websocketserver:wargaming-web-socket-server using resource:config:json-schema:wargaming-frontend-configuration.websocket_url and the gateway's documented /ws listener. The frontend speaks correlated WebSocket JSON frames; agent OpenAPI definitions expose only health/readiness probes, not game operations, so the browser must not call agent HTTP endpoints directly.",
+      "For TicTacToe, Chess, and GoMoku, configure the gateway, engine, and game agent services to use the same RabbitMQ service endpoint, /wargame vhost, and wargame.events topic exchange. The inspected gateway, engine, and per-game agent AsyncAPI definitions document compatible event names and game-specific request/decision payloads; no payload-field mismatch was identified in those inspected contracts. Runtime queue binding, event flow, difficulty propagation, and game lifecycle behavior still need integration testing.",
+      "The gateway AsyncAPI describes request_id-based client connection correlation while engine and agent event envelope request_id fields are optional. The inspected contracts do not establish that correlation survives the complete asynchronous match/agent event chain; if the runtime does not preserve or otherwise resolve it, service/gateway adaptation may be necessary. Integration feasibility is uncertain until exercised.",
+      "Enable local_vs_agent in the WebSocket feature catalog, enable all three games and the requested difficulty values in the gateway, and allow agent opponents for all three games in the engine. Configure each agent profile to accept the same easy/medium/hard/expert values. These are documented independent settings, not automatically synchronized across services.",
+      "The service dependency graph declares the message broker as a dependency of the frontend's WebSocket gateway, game engine, and agents, and Redis as an engine dependency. It does not declare the engine or agents as dependencies of one another; Compose startup ordering will therefore follow only the explicit dependency edges and will not guarantee application readiness."
+    ],
+    "integration_status": "skipped",
+    "rejected_alternatives": [
+      "Did not select the TicTacToe agent as a standalone Chess or GoMoku provider: its documented game-specific behavior is 3-by-3 TicTacToe, whereas dedicated Chess and GoMoku agents provide the requested behavior.",
+      "Did not select statistics, history, authentication, matchmaking, or other services: they provide optional features not required for local play against an AI."
+    ],
+    "supporting_capabilities": {}
+  },
+  "session_id": "302de4f7b9c74be599dc64fe230ffaa4",
+  "status": "complete",
+  "supporting_requirements": [],
+  "supporting_resolution_summary": {
+    "chess_ai": [],
+    "gomoku_ai": [],
+    "tictactoe_ai": []
+  },
+  "withdrawn_prerequisites": {}
+}

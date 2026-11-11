@@ -1,0 +1,14 @@
+kind: Resource
+type: Volume
+category: VolumeMount
+
+uri: "resource:volume:volumemount:wargaming-game-history-database-data"
+
+metadata:
+  title: Wargaming Game History Database Data
+  description: >-
+    Persistent Docker volume mounted at the database data directory for match
+    history, participants, accepted moves, and history-service outbox state.
+
+name: history-db-data
+container-path: /var/lib/postgresql/data

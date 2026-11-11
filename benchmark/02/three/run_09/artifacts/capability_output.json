@@ -1,0 +1,111 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a person play TicTacToe, including making legal moves and determining the game's outcome.",
+      "id": "play_tictactoe",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Let a person play GoMoku, including making legal moves and determining the game's outcome.",
+      "id": "play_gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Let a person play Chess, including making legal moves and determining the game's outcome.",
+      "id": "play_chess",
+      "title": "Play Chess"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a person play TicTacToe, including making legal moves and determining the game's outcome.",
+          "id": "play_tictactoe",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Let a person play GoMoku, including making legal moves and determining the game's outcome.",
+          "id": "play_gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Let a person play Chess, including making legal moves and determining the game's outcome.",
+          "id": "play_chess",
+          "title": "Play Chess"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a person play TicTacToe, including making legal moves and determining the game's outcome.",
+          "id": "play_tictactoe",
+          "title": "Play TicTacToe"
+        },
+        {
+          "description": "Let a person play GoMoku, including making legal moves and determining the game's outcome.",
+          "id": "play_gomoku",
+          "title": "Play GoMoku"
+        },
+        {
+          "description": "Let a person play Chess, including making legal moves and determining the game's outcome.",
+          "id": "play_chess",
+          "title": "Play Chess"
+        }
+      ],
+      "rationale": "These are three distinct game behaviors with different rules, so I have proposed them separately."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a person play TicTacToe, including making legal moves and determining the game's outcome.",
+      "id": "play_tictactoe",
+      "title": "Play TicTacToe"
+    },
+    {
+      "description": "Let a person play GoMoku, including making legal moves and determining the game's outcome.",
+      "id": "play_gomoku",
+      "title": "Play GoMoku"
+    },
+    {
+      "description": "Let a person play Chess, including making legal moves and determining the game's outcome.",
+      "id": "play_chess",
+      "title": "Play Chess"
+    }
+  ],
+  "session_id": "67a262a3a5c5423a8579b08456200f09",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide a user-facing interactive interface to choose TicTacToe, GoMoku, or Chess, view and play a match by submitting moves, and see game-state and outcome updates.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations consumeMatchCreateRequested, consumeMoveSubmitted, publishMatchCreated, publishStateUpdated, publishMatchFinished; channels describe asynchronous pub/sub events",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "paths; documented HTTP endpoints are only /health and /ready",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "interactive_game_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The inspected initial candidate graphs contain the game engine, move agents, history service, and broker, but no interactive client. The engine API provides event operations and health endpoints only; no shortlisted inspected root provides a browser/user interface.",
+      "justification": "The game engine documents business gameplay through RabbitMQ events, while its HTTP API is only health/readiness. A user-facing interface is a necessary independent behavior for the requested application; the inspected engine graph does not provide it.",
+      "required_by": [
+        "play_tictactoe",
+        "play_gomoku",
+        "play_chess"
+      ],
+      "title": "Interactive user-facing game client"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess"
+}

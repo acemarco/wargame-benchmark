@@ -1,0 +1,89 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Let a person play a chess game by making moves on a chessboard and receive the game's responses and state.",
+      "id": "chess_gameplay",
+      "title": "Play a chess game"
+    },
+    {
+      "description": "Provide an AI opponent that evaluates a chess position and chooses legal chess moves in response to the player's moves.",
+      "id": "ai_chess_opponent",
+      "title": "Play against an AI chess opponent"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Let a person play a chess game by making moves on a chessboard and receive the game's responses and state.",
+          "id": "chess_gameplay",
+          "title": "Play a chess game"
+        },
+        {
+          "description": "Provide an AI opponent that evaluates a chess position and chooses legal chess moves in response to the player's moves.",
+          "id": "ai_chess_opponent",
+          "title": "Play against an AI chess opponent"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Let a person play a chess game by making moves on a chessboard and receive the game's responses and state.",
+          "id": "chess_gameplay",
+          "title": "Play a chess game"
+        },
+        {
+          "description": "Provide an AI opponent that evaluates a chess position and chooses legal chess moves in response to the player's moves.",
+          "id": "ai_chess_opponent",
+          "title": "Play against an AI chess opponent"
+        }
+      ],
+      "rationale": "I separated the interactive chess-game behavior from the opponent's move-selection behavior so catalogue evidence can assess each independently."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Let a person play a chess game by making moves on a chessboard and receive the game's responses and state.",
+      "id": "chess_gameplay",
+      "title": "Play a chess game"
+    },
+    {
+      "description": "Provide an AI opponent that evaluates a chess position and chooses legal chess moves in response to the player's moves.",
+      "id": "ai_chess_opponent",
+      "title": "Play against an AI chess opponent"
+    }
+  ],
+  "session_id": "bf27aad39c5b4e8a9c666287ad63723c",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Provide a user-facing interactive chessboard through which a person can start a Chess game against the computer, submit moves, and see updated board state and game outcomes.",
+      "discovered_from_root_uris": [
+        "component:service:backend:wargaming-game-engine-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "operations.consumeMatchCreateRequested; operations.consumeMoveSubmitted; operations.publishStateUpdated; operations.publishMatchFinished (business interfaces are message-broker events, not a documented user-facing board UI)",
+          "uri": "api:asyncapi:wargaming-game-engine-asyncapi-spec"
+        },
+        {
+          "location": "info.description; paths (only /health and /ready are exposed over HTTP)",
+          "uri": "api:openapi:wargaming-game-engine-openapi-spec"
+        }
+      ],
+      "id": "interactive_chess_client",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "The expanded and inspected initial candidate pool contains the Chess Game Engine and Chess Agent, but neither exposes a browser chessboard UI; the Game Engine business interface is asynchronous events only and the Agent only returns moves. No selected or shortlisted graph supplies the interactive client.",
+      "justification": "The requested chessboard interaction is user-facing. The inspected Game Engine exposes gameplay only through broker events; its HTTP API contains health/readiness probes and no board interface. A separate user-facing client is therefore needed to render the board, send actions, and display state.",
+      "required_by": [
+        "chess_gameplay"
+      ],
+      "title": "Interactive chessboard client"
+    }
+  ],
+  "user_query": "Give me an application to play Chess against an AI opponent"
+}

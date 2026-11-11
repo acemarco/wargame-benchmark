@@ -1,0 +1,78 @@
+{
+  "session_id": "101265ebab3d46cea4d18df2a087c947",
+  "user_query": "Give me an application to play Chess against an AI opponent",
+  "phase": "awaiting_capability_confirmation",
+  "revision": 1,
+  "proposed_capabilities": [
+    {
+      "id": "chess_gameplay",
+      "title": "Play a chess game",
+      "description": "Start and play a chess game by making moves while the game tracks the board and enforces chess rules."
+    },
+    {
+      "id": "chess_ai_opponent",
+      "title": "Play against an AI opponent",
+      "description": "Have a computer-controlled opponent choose and make chess moves in response to the player's moves."
+    }
+  ],
+  "proposal_version": 1,
+  "confirmation_messages": [],
+  "capability_history": [
+    {
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "id": "chess_gameplay",
+          "title": "Play a chess game",
+          "description": "Start and play a chess game by making moves while the game tracks the board and enforces chess rules."
+        },
+        {
+          "id": "chess_ai_opponent",
+          "title": "Play against an AI opponent",
+          "description": "Have a computer-controlled opponent choose and make chess moves in response to the player's moves."
+        }
+      ],
+      "rationale": "These separate the requested game behavior from the AI move-selection behavior; together they describe playing chess against a computer opponent.",
+      "confirmation_method": null,
+      "confirmed_capabilities": []
+    }
+  ],
+  "pending_confirmation_message": null,
+  "confirmed_capabilities": [],
+  "supporting_capabilities": {},
+  "supporting_existing_pool": {},
+  "supporting_withdrawals": {},
+  "active_retrieval_ids": [],
+  "supporting_discovery_rounds": 0,
+  "retrieval_rounds": [],
+  "initial_pass_snapshot": null,
+  "candidate_uris": {},
+  "candidate_results": {},
+  "search_queries": {},
+  "search_requested_k": {},
+  "rerank_requested_k": {},
+  "search_results": {},
+  "reranked_capabilities": [],
+  "candidate_expansions": {},
+  "inspected_attachments": {},
+  "selection_report": null,
+  "selection_annotations": [],
+  "selected_components": {},
+  "expansion": null,
+  "service_keys": {},
+  "deployment_decisions": {},
+  "secret_manifests": {},
+  "unresolved_values": [],
+  "validation_diagnostics": {},
+  "outcome": null,
+  "config_manifests": {},
+  "bundle_artifact_hash": null,
+  "final_compose_path": null,
+  "awaiting": {
+    "type": "capability_confirmation",
+    "rationale": "These separate the requested game behavior from the AI move-selection behavior; together they describe playing chess against a computer opponent."
+  },
+  "failure": null,
+  "created_at": "2026-10-29T09:38:17.104000",
+  "updated_at": "2026-10-29T09:38:21.259000"
+}

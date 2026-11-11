@@ -1,0 +1,36 @@
+kind: Component
+type: Service
+category: Backend
+
+uri: "component:service:backend:wargaming-game-history-service"
+
+metadata:
+  title: Wargaming Game History Service
+  description: >-
+    Durable game-history and audit service for recording match lifecycle facts,
+    participants, accepted moves, outcomes, and abandonment details. Use this
+    component when an application needs paginated player match history,
+    authorized match-detail lookup, game replay data, or an immutable gameplay
+    record for TicTacToe, Chess, and GoMoku. It consumes lifecycle events and
+    serves asynchronous history queries through a topic-routed message broker,
+    while storing records in a relational datastore. HTTP is limited to
+    liveness and readiness probes.
+
+dependency:
+  - "resource:service:messagebroker:wargaming-message-broker"
+  - "resource:service:datastore:wargaming-game-history-database"
+
+config:
+  - "resource:config:json-schema:wargaming-game-history-configuration"
+
+api:
+  - "api:openapi:wargaming-game-history-openapi-spec"
+  - "api:asyncapi:wargaming-game-history-asyncapi-spec"
+
+deploy:
+  build: ./services/game-history
+  port:
+    - host-port: null
+      container-port: 8084
+      description: Internal HTTP port for liveness and readiness probes; history business traffic uses the message broker.
+  environment: null

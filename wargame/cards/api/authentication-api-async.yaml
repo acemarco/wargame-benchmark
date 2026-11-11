@@ -1,0 +1,282 @@
+kind: API
+type: asyncapi
+
+uri: "api:asyncapi:wargaming-authentication-asyncapi-spec"
+
+metadata:
+  title: Wargaming Authentication AsyncAPI spec
+  description: >-
+    Event contract for registration, login, and token-validation requests and their
+    success, failure, validation, or rejection results.
+
+definition:
+  asyncapi: 3.0.0
+  info:
+    title: Authentication Service — Event API
+    version: 1.0.0
+    description: |
+      Owns users and JWT issuance. Consumes `auth.*.requested` events, publishes
+      `auth.*.succeeded|failed|validated|rejected`. Pure pub/sub.
+
+  defaultContentType: application/json
+
+  servers:
+    rabbitmq:
+      host: rabbitmq:5672
+      protocol: amqp
+      description: Internal RabbitMQ broker (vhost /wargame).
+      bindings:
+        amqp:
+          vhost: /wargame
+          bindingVersion: 0.3.0
+
+  channels:
+    loginRequested:
+      address: auth.login.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/LoginRequested' } }
+
+    registerRequested:
+      address: auth.register.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/RegisterRequested' } }
+
+    tokenValidateRequested:
+      address: auth.token.validate.requested
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/TokenValidateRequested' } }
+
+    loginSucceeded:
+      address: auth.login.succeeded
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/LoginSucceeded' } }
+
+    loginFailed:
+      address: auth.login.failed
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/LoginFailed' } }
+
+    registerSucceeded:
+      address: auth.register.succeeded
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/RegisterSucceeded' } }
+
+    registerFailed:
+      address: auth.register.failed
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/RegisterFailed' } }
+
+    tokenValidated:
+      address: auth.token.validated
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/TokenValidated' } }
+
+    tokenRejected:
+      address: auth.token.rejected
+      servers: [ { $ref: '#/servers/rabbitmq' } ]
+      bindings: { amqp: { is: routingKey, exchange: { name: wargame.events, type: topic, durable: true } } }
+      messages: { msg: { $ref: '#/components/messages/TokenRejected' } }
+
+  operations:
+    consumeLogin:         { action: receive, channel: { $ref: '#/channels/loginRequested' } }
+    consumeRegister:      { action: receive, channel: { $ref: '#/channels/registerRequested' } }
+    consumeTokenValidate: { action: receive, channel: { $ref: '#/channels/tokenValidateRequested' } }
+    publishLoginOk:       { action: send,    channel: { $ref: '#/channels/loginSucceeded' } }
+    publishLoginFail:     { action: send,    channel: { $ref: '#/channels/loginFailed' } }
+    publishRegisterOk:    { action: send,    channel: { $ref: '#/channels/registerSucceeded' } }
+    publishRegisterFail:  { action: send,    channel: { $ref: '#/channels/registerFailed' } }
+    publishTokenOk:       { action: send,    channel: { $ref: '#/channels/tokenValidated' } }
+    publishTokenFail:     { action: send,    channel: { $ref: '#/channels/tokenRejected' } }
+
+  components:
+    schemas:
+      Envelope:
+        type: object
+        required: [schema_version, event_id, event_type, occurred_at, payload]
+        properties:
+          schema_version: { const: "1.0.0" }
+          event_id:       { type: string, format: uuid }
+          event_type:     { type: string }
+          occurred_at:    { type: string, format: date-time }
+          request_id:     { type: string, format: uuid }
+          actor:
+            type: object
+            properties:
+              user_id:       { type: string }
+              connection_id: { type: string }
+          payload: { type: object }
+
+      LoginRequestPayload:
+        type: object
+        required: [username, password]
+        properties:
+          username: { type: string, minLength: 3, maxLength: 32 }
+          password: { type: string, minLength: 8, maxLength: 128 }
+
+      LoginSuccessPayload:
+        type: object
+        required: [user_id, username, access_token, refresh_token, expires_at]
+        properties:
+          user_id:       { type: string, format: uuid }
+          username:      { type: string }
+          access_token:  { type: string, description: "JWT HS256. SECURITY NOTE: broadcast on exchange — see ADR-018." }
+          refresh_token: { type: string }
+          expires_at:    { type: string, format: date-time }
+
+      LoginFailPayload:
+        type: object
+        required: [reason]
+        properties:
+          reason:  { enum: [invalid_credentials, user_not_found, rate_limited, internal_error] }
+          message: { type: string }
+
+      RegisterRequestPayload:
+        type: object
+        required: [username, password]
+        properties:
+          username: { type: string, minLength: 3, maxLength: 32, pattern: "^[A-Za-z0-9_]+$" }
+          password: { type: string, minLength: 8, maxLength: 128 }
+          email:    { type: string, format: email }
+
+      RegisterSuccessPayload:
+        type: object
+        required: [user_id, username]
+        properties:
+          user_id:  { type: string, format: uuid }
+          username: { type: string }
+
+      RegisterFailPayload:
+        type: object
+        required: [reason]
+        properties:
+          reason:  { enum: [username_taken, invalid_password, invalid_email, rate_limited, internal_error] }
+          message: { type: string }
+
+      TokenValidateRequestPayload:
+        type: object
+        required: [access_token]
+        properties:
+          access_token: { type: string }
+
+      TokenValidatedPayload:
+        type: object
+        required: [user_id, username, expires_at]
+        properties:
+          user_id:    { type: string, format: uuid }
+          username:   { type: string }
+          expires_at: { type: string, format: date-time }
+
+      TokenRejectedPayload:
+        type: object
+        required: [reason]
+        properties:
+          reason:  { enum: [expired, malformed, bad_signature, unknown_user] }
+          message: { type: string }
+
+    messages:
+      LoginRequested:
+        name: LoginRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.login.requested" }
+                payload:    { $ref: '#/components/schemas/LoginRequestPayload' }
+
+      RegisterRequested:
+        name: RegisterRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.register.requested" }
+                payload:    { $ref: '#/components/schemas/RegisterRequestPayload' }
+
+      TokenValidateRequested:
+        name: TokenValidateRequested
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.token.validate.requested" }
+                payload:    { $ref: '#/components/schemas/TokenValidateRequestPayload' }
+
+      LoginSucceeded:
+        name: LoginSucceeded
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.login.succeeded" }
+                payload:    { $ref: '#/components/schemas/LoginSuccessPayload' }
+
+      LoginFailed:
+        name: LoginFailed
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.login.failed" }
+                payload:    { $ref: '#/components/schemas/LoginFailPayload' }
+
+      RegisterSucceeded:
+        name: RegisterSucceeded
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.register.succeeded" }
+                payload:    { $ref: '#/components/schemas/RegisterSuccessPayload' }
+
+      RegisterFailed:
+        name: RegisterFailed
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.register.failed" }
+                payload:    { $ref: '#/components/schemas/RegisterFailPayload' }
+
+      TokenValidated:
+        name: TokenValidated
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.token.validated" }
+                payload:    { $ref: '#/components/schemas/TokenValidatedPayload' }
+
+      TokenRejected:
+        name: TokenRejected
+        contentType: application/json
+        payload:
+          allOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              properties:
+                event_type: { const: "auth.token.rejected" }
+                payload:    { $ref: '#/components/schemas/TokenRejectedPayload' }

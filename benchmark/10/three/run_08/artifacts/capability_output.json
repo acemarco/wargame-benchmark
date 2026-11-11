@@ -1,0 +1,153 @@
+{
+  "confirmation_messages": [],
+  "confirmed_capabilities": [
+    {
+      "description": "Play TicTacToe games online against other players.",
+      "id": "online-tictactoe",
+      "title": "Play TicTacToe online"
+    },
+    {
+      "description": "Play Gomoku games online against other players.",
+      "id": "online-gomoku",
+      "title": "Play Gomoku online"
+    },
+    {
+      "description": "Play Chess games online against other players.",
+      "id": "online-chess",
+      "title": "Play Chess online"
+    },
+    {
+      "description": "Offer both casual and ranked games, with ranked games affecting Elo and casual games not affecting Elo.",
+      "id": "casual-and-ranked-modes",
+      "title": "Play casual and ranked games"
+    },
+    {
+      "description": "Show each player's statistics separately for each game type, including Elo, win rate, and total wins, losses, and draws.",
+      "id": "personal-game-statistics",
+      "title": "View personal game statistics"
+    }
+  ],
+  "proposal_history": [
+    {
+      "confirmation_method": "structured",
+      "confirmed_capabilities": [
+        {
+          "description": "Play TicTacToe games online against other players.",
+          "id": "online-tictactoe",
+          "title": "Play TicTacToe online"
+        },
+        {
+          "description": "Play Gomoku games online against other players.",
+          "id": "online-gomoku",
+          "title": "Play Gomoku online"
+        },
+        {
+          "description": "Play Chess games online against other players.",
+          "id": "online-chess",
+          "title": "Play Chess online"
+        },
+        {
+          "description": "Offer both casual and ranked games, with ranked games affecting Elo and casual games not affecting Elo.",
+          "id": "casual-and-ranked-modes",
+          "title": "Play casual and ranked games"
+        },
+        {
+          "description": "Show each player's statistics separately for each game type, including Elo, win rate, and total wins, losses, and draws.",
+          "id": "personal-game-statistics",
+          "title": "View personal game statistics"
+        }
+      ],
+      "proposal_version": 1,
+      "proposed_capabilities": [
+        {
+          "description": "Play TicTacToe games online against other players.",
+          "id": "online-tictactoe",
+          "title": "Play TicTacToe online"
+        },
+        {
+          "description": "Play Gomoku games online against other players.",
+          "id": "online-gomoku",
+          "title": "Play Gomoku online"
+        },
+        {
+          "description": "Play Chess games online against other players.",
+          "id": "online-chess",
+          "title": "Play Chess online"
+        },
+        {
+          "description": "Offer both casual and ranked games, with ranked games affecting Elo and casual games not affecting Elo.",
+          "id": "casual-and-ranked-modes",
+          "title": "Play casual and ranked games"
+        },
+        {
+          "description": "Show each player's statistics separately for each game type, including Elo, win rate, and total wins, losses, and draws.",
+          "id": "personal-game-statistics",
+          "title": "View personal game statistics"
+        }
+      ],
+      "rationale": "Separated the three requested game types so each can be evaluated for actual gameplay coverage, while keeping mode/rating behavior and per-game personal statistics as distinct capabilities."
+    }
+  ],
+  "proposal_version": 1,
+  "proposed_capabilities": [
+    {
+      "description": "Play TicTacToe games online against other players.",
+      "id": "online-tictactoe",
+      "title": "Play TicTacToe online"
+    },
+    {
+      "description": "Play Gomoku games online against other players.",
+      "id": "online-gomoku",
+      "title": "Play Gomoku online"
+    },
+    {
+      "description": "Play Chess games online against other players.",
+      "id": "online-chess",
+      "title": "Play Chess online"
+    },
+    {
+      "description": "Offer both casual and ranked games, with ranked games affecting Elo and casual games not affecting Elo.",
+      "id": "casual-and-ranked-modes",
+      "title": "Play casual and ranked games"
+    },
+    {
+      "description": "Show each player's statistics separately for each game type, including Elo, win rate, and total wins, losses, and draws.",
+      "id": "personal-game-statistics",
+      "title": "View personal game statistics"
+    }
+  ],
+  "session_id": "e11e48c6258445598a91c48a0bf255ea",
+  "status": "confirmed",
+  "supporting_capabilities": [
+    {
+      "description": "Register or authenticate a player and validate their session so online matchmaking and personal statistics can use a trusted user identity.",
+      "discovered_from_root_uris": [
+        "component:service:frontend:wargaming-frontend-service"
+      ],
+      "discovery_round": 1,
+      "evidence": [
+        {
+          "location": "components.schemas.ServerFeaturesSchema.features.user_login; operations publishAuthLogin, publishAuthRegister, publishAuthTokenValidate; components.schemas.MatchmakingJoinPayload and StatsUserPayload require authenticated connection",
+          "uri": "api:asyncapi:wargaming-web-socket-server-asyncapi-spec"
+        },
+        {
+          "location": "allOf: online_pvp requires user_login; statistics requires user_login",
+          "uri": "resource:config:json-schema:wargaming-web-socket-server-configuration"
+        }
+      ],
+      "id": "authenticated-player-identity",
+      "initial_assessment": "not_satisfied_by_initial_pool",
+      "initial_assessment_justification": "Initial shortlisted roots include the frontend, gameplay engine, statistics service, and two optional agents; none documents account registration/login or token validation. The gateway exposes authentication event operations but is a client gateway, not an authentication provider.",
+      "justification": "The gateway's documented interface requires an authenticated connection for online matchmaking joins and statistics queries, and its config schema requires user_login when online_pvp or statistics is enabled. The selected candidates do not include a service that provides registration/login/token validation.",
+      "required_by": [
+        "online-tictactoe",
+        "online-gomoku",
+        "online-chess",
+        "casual-and-ranked-modes",
+        "personal-game-statistics"
+      ],
+      "title": "Authenticate player accounts and validate sessions"
+    }
+  ],
+  "user_query": "Give me an application to play TicTacToe, GoMoku and Chess online against other players. I want to play both casual games and rank games. Casual games should not affect my elo. Give me a feature to see my personal game statistics per game type such as my elo, win rate and total win/loss/draw"
+}

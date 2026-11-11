@@ -1,0 +1,37 @@
+kind: Resource
+type: Service
+category: datastore
+
+uri: "resource:service:datastore:wargaming-game-history-database"
+
+metadata:
+  title: Wargaming Game History Database
+  description: >-
+    PostgreSQL 17 datastore dedicated to durable match history, participants,
+    accepted moves, processed-event deduplication, and transactional outbox
+    records used by the Game History Service.
+
+dependency:
+  - "resource:volume:volumemount:wargaming-game-history-database-data"
+
+config: null
+
+api: null
+
+deploy:
+  image: postgres
+  tag: 17-alpine
+  port:
+    - host-port: null
+      container-port: 5432
+      description: Internal PostgreSQL client port used by the Game History Service.
+  environment:
+    - name: POSTGRES_DB
+      value: history
+      description: Database created during datastore initialization.
+    - name: POSTGRES_USER
+      value: history
+      description: Database user created during datastore initialization.
+    - name: POSTGRES_PASSWORD
+      value: history
+      description: Local-development password for the initialization user.
