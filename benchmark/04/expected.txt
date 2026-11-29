@@ -1,6 +1,0 @@
-message-broker
-websocket-service
-chess-agent
-frontend
-game-engine-redis
-game-engine

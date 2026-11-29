@@ -1,7 +1,0 @@
-game-engine-redis
-message-broker
-game-engine
-websocket-service
-authentication-database
-authentication
-frontend

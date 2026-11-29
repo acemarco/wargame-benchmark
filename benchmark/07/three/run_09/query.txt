@@ -1,1 +1,0 @@
-Give me an application to play TicTacToe, Chess and GoMoku locally against an AI opponent and online against other players

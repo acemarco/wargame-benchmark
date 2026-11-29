@@ -1,1 +1,0 @@
-Give me an application to play GoMoku, TicTacToe and Chess locally and online. I want to have a login feature for online games. I want to review my game history and keep track of my game statistics as well
